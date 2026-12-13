@@ -2,7 +2,31 @@
 
 Scaffold reutilizável para desenvolvimento de software com agentes de IA, orientado a especificações (SDD).
 
-## Início rápido · M12
+## Distribuição · 0.2.0 em homologação
+
+Com Node.js 24, Git e pnpm 10.28.0 no PATH, extraia o ZIP em uma pasta nova. Execute `setup.cmd` no Prompt de Comando do Windows ou `sh setup.sh` no Linux e macOS. No PowerShell use `.\setup.cmd`. O comando universal é `node setup.mjs`. Para iniciar a interface use `pnpm web`. O perfil web é o padrão. As auditorias do perfil full usam Chromium empacotado para Linux.
+
+### Atualização do scaffold
+
+Feche a interface e os agentes e faça uma cópia do projeto. Na raiz ativada, execute:
+
+```sh
+pnpm run update:scaffold --check
+pnpm run update:scaffold --apply
+node setup.mjs --doctor
+```
+
+A consulta exige acesso Git ao GitHub. Ela lista arquivos de uma versão estável superior dentro da mesma versão principal. Sem tag elegível, a versão permanece igual. A aplicação consulta novamente a versão mais recente, substitui as ferramentas, instaladores e dependências gerenciadas e executa o setup do perfil salvo. Arquivos modificados em conflito bloqueiam a operação. O processo preserva app/, PROJECT.md, documentação e histórico Git. Consulte as notas da nova versão separadamente.
+
+Para migrar do M12 após a publicação, extraia a nova versão em outra pasta. No terminal da raiz antiga execute `node "../nova-versao/tools/setup/update.ts" --check` e depois repita com `--apply`, ajustando o caminho. A base reconhecida é o M12 de 4df0410. Para repositórios privados, configure acesso Git antes de executar.
+
+Se a reinstalação falhar, confira a mensagem de restauração e rode `node setup.mjs --yes` na versão recuperada. Em caso de interrupção, confira os arquivos em `.techlab-local/backup-*` e a lista de adições em `restore.json` antes de restaurar. Remova um bloqueio residual `.techlab-local/update.lock` somente após confirmar que não há atualização em curso.
+
+### Preparar o pacote
+
+Execute `pnpm run dist:scaffold` em uma revisão limpa do modelo. Confira versão, commit e hash no JSON em dist/. Dentro de dist/, use `sha256sum -c *.sha256` no Linux, `shasum -a 256 -c *.sha256` no macOS ou compare `Get-FileHash *.zip` com o hash esperado no PowerShell. Veja o [roteiro de homologação](docs/reports/m13-distribuicao.md) e o [histórico](CHANGELOG.md).
+
+## Início rápido
 
 Extraia o ZIP em uma pasta nova, abra um terminal nessa pasta e execute com Node.js 24, Git 2.28 ou posterior e pnpm 10.28.0 disponíveis. O assistente pergunta o nome, o perfil e o agente preferido. A instalação precisa de rede ou de pacotes já disponíveis no cache do pnpm.
 
