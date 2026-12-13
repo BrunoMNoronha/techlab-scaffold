@@ -34,6 +34,9 @@ it('distribui somente a lista permitida e exige projeto vazio',()=>{
     expect(zip.includes(Buffer.from('privado.txt'))).toBe(false);
     expect(createHash('sha256').update(zip).digest('hex')).toBe(result.sha256);
     expect(()=>distribute(root)).toThrow('já existe');
+    writeFileSync(join(root,'setup.mjs'),'api'+'Key=FICTICIO');
+    commit();
+    expect(()=>distribute(root)).toThrow('credencial');
     writeFileSync(join(root,'PROJECT.md'),'preenchido');
     expect(()=>distribute(root)).toThrow('limpa');
     commit();
