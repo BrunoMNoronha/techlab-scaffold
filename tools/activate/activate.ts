@@ -1,5 +1,5 @@
 import { execFileSync } from 'node:child_process';
-import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { lstatSync, realpathSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 export interface ActivationEnv {
@@ -187,7 +187,22 @@ export function activate(root: string, env: ActivationEnv = defaultEnv()): Activ
   const appDir = join(root, 'app');
   const appGit = join(appDir, '.git');
 
+  function checkIsolation() {
+    if (!existsSync(rootGit) || !lstatSync(appDir).isDirectory()) throw Error('Estrutura Git inválida');
+    for (const dir of [root,appDir]) {
+      const top = env.git(['rev-parse','--show-toplevel'],dir).trim();
+      if (realpathSync(top) !== realpathSync(dir)) throw Error('Repositório Git incorreto');
+    }
+    // A ordem das regras importa. Confirme o resultado com o próprio Git.
+    env.git(['check-ignore','-q','--','app/'],root);
+    if (env.git(['ls-files','--','app'],root).trim()) throw Error('app/ já está no índice do scaffold');
+  }
+
   if (existsSync(appGit)) {
+    try { checkIsolation(); }
+    catch {
+      return {ok:false,messages:[...messages,'ERRO: verifique os dois repositórios e se a raiz ignora app/. Nada alterado.']};
+    }
     messages.push('Projeto já ativado (app/.git existe); nada alterado.');
     return { ok: true, messages };
   }
@@ -214,6 +229,7 @@ export function activate(root: string, env: ActivationEnv = defaultEnv()): Activ
     mkdirSync(appDir);
     created.push(appDir);
     env.git(['init', '--quiet', '--initial-branch=main'], appDir);
+    checkIsolation();
     writeFileSync(join(appDir, 'README.md'), APP_README);
     writeFileSync(join(appDir, '.gitignore'), APP_GITIGNORE);
     messages.push('app/ criado com repositório Git próprio (branch main), README.md e .gitignore.');
