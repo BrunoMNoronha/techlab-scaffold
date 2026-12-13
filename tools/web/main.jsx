@@ -1,6 +1,7 @@
 import React, {useEffect,useState} from 'react';
 import {createRoot} from 'react-dom/client';
 import './style.css';
+import Settings from './Settings.jsx';
 import Central from './Central.jsx';
 
 const groups = ['Objetivo','Pessoas e regras','Escopo e prioridades','Entrega e identidade'];
@@ -10,7 +11,7 @@ const hints = [
   'O que entra nesta entrega?', 'O que pode ficar para depois?', 'Quais resultados são indispensáveis?',
   'Indique datas, dependências ou “sem prazo”.', 'Quais hipóteses precisam ser confirmadas?', 'Descreva telas, cores e formas de interação.'
 ];
-const nav = ['Planejador','Funcionalidades','Instruções','Painel','Central de agentes'];
+const nav = ['Planejador','Funcionalidades','Instruções','Painel','Central de agentes','Configuração'];
 const paths = ['M4 20h4L20 8l-4-4L4 16z M13 7l4 4','M4 4h6v6H4z M14 4h6v6h-6z M4 14h6v6H4z M14 14h6v6h-6z','M9 5h11M9 12h11M9 19h11M4 5h1M4 12h1M4 19h1','M4 20V9M12 20V4M20 20v-7','M3 7h18v13H3z M12 3v4 M8 12v2 M16 12v2 M9 17h6'];
 const icon=i=><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true"><path d={paths[i]}/></svg>;
 async function api(path,body) {
@@ -40,13 +41,13 @@ function App(){
     }catch(e){warn(e.message);say('');window.scrollTo(0,0);return false}
   }
   const reset=()=>{edit(false);warn('');say('')};
-  const Screen=[Planner,Features,Instructions,Dashboard,Central][tab];
+  const Screen=[Planner,Features,Instructions,Dashboard,Central,Settings][tab];
   return <div className="shell"><aside><div className="brand"><strong>TechLab<span>+</span></strong><small>SCAFFOLD</small></div>
     <nav>{nav.map((label,i)=><button key={label} aria-current={tab===i?'page':undefined} onClick={()=>go(i)}>{icon(i)}{label}</button>)}</nav>
     <div className="local"><i/> Ambiente local</div></aside>
     <main><header><div className="project"><strong>Projeto</strong> / {project?.name}</div><span role="status">{dirty?'Alterações pendentes':notice}</span></header>
     <div className="wrap">{error&&<div role="alert">{error}</div>}
-    {project&&<Screen {...{project,save,go,dirty,warn,say,reset,api,change:()=>{edit(true);say('')}}}/>}</div></main></div>
+    {(project||tab===5)&&<Screen {...{configure:name=>set(p=>p?{...p,name}:p),project,save,go,dirty,warn,say,reset,api,change:()=>{edit(true);say('')}}}/>}</div></main></div>
 }
 function Planner({project,save,go,dirty,change}){
   const [a,update]=useState(project.questions.map(q=>q.value)),[busy,wait]=useState(false);
