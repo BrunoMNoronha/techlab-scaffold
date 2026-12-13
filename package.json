@@ -21,6 +21,7 @@
     "status": "node tools/qa/status.ts",
     "check": "node tools/release/cli.ts check",
     "package": "node tools/release/cli.ts package",
+    "audit:kanban": "node tools/audit/run.mjs",
     "test": "vitest run",
     "typecheck": "tsc"
   },
