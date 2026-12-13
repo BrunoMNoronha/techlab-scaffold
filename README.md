@@ -247,3 +247,9 @@ A central pode iniciar um agente instalado na máquina que roda o servidor. O fl
 - Uma execução por servidor, até 15 minutos. Durante a execução, outras gravações pela interface ficam suspensas. Não altere a mesma tarefa pela CLI em paralelo. A lista das últimas dez execuções e as propostas ficam na memória do servidor. Reiniciar o servidor descarta esses dados.
 - A cópia contém os textos versionados elegíveis para o editor M10. Antes do primeiro commit, inclui apenas o README da aplicação, se existir. Arquivos ocultos, binários, exclusões e links não são aplicados. Não há instalação automática de dependências do produto.
 - Se a execução falhar, confira login e permissões no terminal e consulte o [relatório M11](docs/reports/m11-agentes.md). Para verificar o fluxo sem chamadas pagas, execute `pnpm test` e `pnpm run audit:web` após instalar as dependências de auditoria.
+
+## Homologação M14
+
+Para conferir integrações reais, use um ambiente de teste isolado com as três CLIs autenticadas no PATH. Execute `pnpm run audit:live` na raiz. O teste envia uma tarefa sintética aos três provedores e pode consumir cota. Nenhuma proposta é aplicada. Ele falha se qualquer provedor estiver ausente ou não produzir o resultado esperado. Veja o [relatório M14](docs/reports/m14-homologacao.md).
+
+A matriz roda em pushes para a branch de homologação e permite acionamento manual quando disponível na branch padrão. Não publica automaticamente.
