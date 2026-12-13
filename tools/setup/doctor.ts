@@ -1,3 +1,4 @@
+import {invocation} from './platform.ts';
 import {spawnSync} from 'node:child_process';
 import {accessSync,constants,existsSync,lstatSync,readFileSync,realpathSync} from 'node:fs';
 import {join} from 'node:path';
@@ -6,7 +7,8 @@ import {providers,environment,type Provider} from '../agents/providers.ts';
 import {profiles,settings} from './settings.ts';
 
 function probe(cwd:string,bin:string,args:string[]){
-  const r=spawnSync(bin,args,{cwd,encoding:'utf8',stdio:['ignore','pipe','ignore'],timeout:8000,
+  const call=invocation(bin,args);
+  const r=spawnSync(call.command,call.args,{cwd,encoding:'utf8',stdio:['ignore','pipe','ignore'],timeout:8000,
     env:{...process.env,COREPACK_ENABLE_NETWORK:'0',GIT_OPTIONAL_LOCKS:'0'}});
   return r.status===0?r.stdout.trim():null;
 }
