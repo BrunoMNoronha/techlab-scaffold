@@ -60,3 +60,9 @@ Com o plano completo, execute `pnpm design F-001`. O comando gera textos para te
 ```
 
 Apenas os nomes selecionados entram no texto. Anexe os recursos manualmente ao usar uma ferramenta externa. Revise o resultado antes de implementar.
+
+## Revisão humana
+
+Escreva a conclusão visual em design/F-001.md, além da lista de referências. Se não houver interface, explique o motivo. Execute `pnpm review F-001` e confira o plano, a conclusão e as referências. Apenas após a decisão humana, o responsável pode executar `pnpm review F-001 --approve HASH "Nome"` com o hash exibido e seu nome.
+
+O registro Markdown em docs/decisions/ identifica a revisão. A autoria é declarada localmente, sem autenticação. Alterar o plano de qualquer funcionalidade ou o design selecionado muda o hash. Rode novamente a revisão para verificar o estado. Não há execução automática.
