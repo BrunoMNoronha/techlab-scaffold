@@ -8,7 +8,7 @@ import { review } from '../review/review.ts';
 type Reservation = { id:string; owner:string; hash:string; baseline:string; dependencies:string[] };
 export type State = { active: Reservation[]; deliveries: (Reservation & { commit:string; date:string })[] };
 
-export function execute(root:string, id:string, owner:string, action='reserve', sha='') {
+export function execute(root:string, id:string, owner:string, action='reserve', sha='', edit?: (head:string)=>string) {
   if (!id || !owner || !/^F-\d{3,}$/.test(id) || !/^[\w.-]{1,64}$/.test(owner))
     throw Error('Informe ID e executor, por exemplo F-001 dev-1');
   if (!['reserve','--release','--deliver'].includes(action)) throw Error('Ação inválida');
@@ -64,6 +64,10 @@ export function execute(root:string, id:string, owner:string, action='reserve', 
     task.dependencias.forEach(check);
     if (current && (current.hash !== revision.hash || current.dependencies.join() !== dependencies.join()))
       throw Error('Reserva desatualizada. Libere e revise novamente.');
+    if (edit) {
+      if (!current || action !== 'reserve') throw Error('Reserva ativa obrigatória');
+      return edit(head);
+    }
     if (current && action === '--deliver') {
       if (!sha || sha !== head || sha === current.baseline || git('status','--porcelain'))
         throw Error('Informe o SHA completo de um novo HEAD com app/ limpa');
