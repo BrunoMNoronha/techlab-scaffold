@@ -30,3 +30,22 @@ A ativação verifica o ambiente (Node.js, pnpm, git e `.gitignore`), cria o rep
 - `pnpm typecheck`: verificação de tipos das ferramentas do scaffold.
 
 Gerenciador de pacotes: `pnpm` (npm é vedado).
+
+## Planejamento local
+
+Execute `pnpm plan` na raiz e responda às 12 seções de PROJECT.md. Enter mantém o valor. Para respostas com várias linhas, edite o Markdown diretamente antes de reabrir o planejador. Registre prazos opcionais como “sem prazo”.
+
+Crie um arquivo por funcionalidade. Exemplo para `docs/specs/F-001.md`:
+
+```json
+{
+  "id": "F-001",
+  "titulo": "Criar cartão",
+  "prioridade": "alta",
+  "dependencias": [],
+  "regras": ["Remover espaços nas extremidades"],
+  "criterios": ["Recusar título vazio", "Exibir o cartão uma única vez"]
+}
+```
+
+Use `pnpm plan --export` para conferir pendências. Quando o plano estiver completo, use `pnpm --silent plan --export > plano.md` com um destino novo. A ordem considera dependências e prioridades. O resultado aguarda revisão humana.
