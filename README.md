@@ -132,3 +132,17 @@ O arquivo contém os fontes versionados de app/ diretamente na raiz. O processo 
 - **Escopo ou aceite** — consulte `pnpm status`. O painel mostra a fase de cada tarefa. Uma correção de código exige novo commit, entrega e validação.
 
 A análise por padrões pode gerar falsos positivos e deixar passar dados sensíveis. Também não resolve todas as dependências dinâmicas. Revise o conteúdo manualmente antes de publicar.
+
+## M8 · Auditoria integrada com Kanban
+
+Execute na raiz de uma cópia com Node.js 24, pnpm, Git e tar. O piloto foi validado em Linux x64. As dependências do navegador ficam separadas das ferramentas de uso diário.
+
+```sh
+pnpm install --frozen-lockfile
+pnpm --dir tools/audit install --frozen-lockfile
+pnpm run audit:kanban
+```
+
+O comando prepara dois repositórios temporários, passa pelas CLIs de M1 a M7 e verifica o painel e o quadro no Chromium. Usa aprovações simuladas apenas nos dados de teste. Ao final, imprime o SHA-256 do pacote testado e remove os diretórios temporários. Não substitui o aceite de uma entrega real.
+
+Para experimentar o Kanban, abra `tools/audit/kanban/index.html` com `move.js` na mesma pasta. O quadro não mantém os cartões ao recarregar. Confira o [relatório de auditoria](docs/reports/m8-kanban.md).
