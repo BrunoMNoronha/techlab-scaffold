@@ -84,3 +84,29 @@ pnpm implement F-001 dev-1 --deliver SHA
 A entrega libera a reserva e registra o commit para testes. A verificação do histórico Git não comprova que o código satisfaz os critérios. Para desistir ou refazer uma reserva desatualizada, use `pnpm implement F-001 dev-1 --release`. Isso preserva o código.
 
 As reservas coordenam processos na mesma cópia. O nome do executor é declarado localmente. Use identificadores distintos e evite alterações simultâneas na mesma árvore de trabalho. Consulte [a especificação](docs/specs/execucao.md).
+
+## M6 · Testes guiados e painel
+
+Após a entrega do M5, confira o commit e execute na raiz do scaffold:
+
+```sh
+pnpm qa F-001 qa-1
+pnpm status
+```
+
+O roteiro usa os critérios de `docs/specs/F-001.md`. Teste o comportamento na aplicação e informe o resultado de cada passo. Registre o que observou e uma referência à evidência, sem dados sensíveis.
+
+| Entrada | Efeito |
+|---|---|
+| 1 | Passou. Registra a evidência para o commit testado. |
+| 2 | Falhou. Encerra o roteiro e exige correção com nova entrega pelo M5. |
+| 3 | Não testado. Registra o motivo e mantém o aceite pendente. |
+| Enter | Mantém a resposta anterior, se houver. |
+
+Execute o mesmo comando para retomar. Quando todos os passos passarem, digite `ACEITAR` para registrar a decisão humana. O aceite funcional é separado da aprovação da especificação no M4.
+
+### Consultar o painel
+
+Abra `.techlab-local/painel.html` no navegador. Expanda cada funcionalidade para ver resultados, responsáveis pelos testes e evidências. Rode `pnpm status` novamente e recarregue a página após alterações. A porcentagem considera todas as funcionalidades especificadas. Com uma aceita em duas, o painel mostra 50%.
+
+Os eventos ficam em `.techlab-local/qa.json` nesta cópia. A página contém as observações inseridas. Não publique essa pasta. Uma alteração do HEAD durante um roteiro incompleto exige repetir os testes no novo commit. Consulte [as regras do M6](docs/specs/qa.md).
