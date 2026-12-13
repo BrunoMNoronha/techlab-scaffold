@@ -1,6 +1,6 @@
 {
   "name": "techlab-scaffold",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "repository": {
     "type": "git",
@@ -28,7 +28,8 @@
     "web": "pnpm --dir tools/web run build && node tools/web/start.ts",
     "audit:web": "pnpm --dir tools/web run build && node tools/audit/web.mjs",
     "test": "vitest run",
-    "typecheck": "tsc"
+    "typecheck": "tsc",
+    "update:scaffold": "node tools/setup/update.ts"
   },
   "devDependencies": {
     "@types/node": "^22.20.8",
