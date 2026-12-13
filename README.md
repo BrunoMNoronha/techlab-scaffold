@@ -164,6 +164,20 @@ Abra o endereço 127.0.0.1 exibido no terminal. A porta é escolhida a cada exec
 3. **Instruções** — escolha o plano ou uma funcionalidade para gerar as instruções de design. Copie ou baixe o Markdown e revise antes de compartilhar.
 4. **Painel** — filtre por fase e expanda os critérios para conferir testes e evidências. Os dados são atualizados a cada 15 segundos com a aba visível e pelo botão Atualizar.
 
-Se um arquivo mudar externamente enquanto você edita, copie as respostas pendentes antes de recarregar. O Planejador e o editor não mesclam alterações. Aprovações, reservas, testes e empacotamento continuam nos comandos documentados acima.
+Se um arquivo mudar externamente enquanto você edita, copie as respostas pendentes antes de recarregar. O Planejador e o editor não mesclam alterações. A central M10 também permite aprovar, reservar, editar, entregar e registrar testes. O empacotamento continua pela CLI.
 
 Para validar a interface em um projeto temporário, instale as dependências com `pnpm --dir tools/audit install --frozen-lockfile` e rode `pnpm run audit:web`. Consulte o [relatório M9](docs/reports/m9-web.md).
+
+## M10 · Central de agentes
+
+Em uma cópia ativada com `pnpm activate`, siga a instalação do M9 e rode `pnpm web`. Configure a identidade do Git em app/ para criar commits. Use apenas cópias locais confiáveis. Os nomes informados na interface são declarados, sem autenticação.
+
+1. **Revisão** — escolha a funcionalidade e informe o responsável. Salve a conclusão visual ou a justificativa de ausência de interface. Leia a revisão, confira as referências e confirme a aprovação. Alterações de escopo e design podem exigir nova aprovação.
+2. **Reserva** — em Implementação, informe um identificador sem espaços e reserve a funcionalidade. A fila mostra as reservas desta cópia. Expanda o contexto para copiá-lo a um agente de sua escolha. A central não envia dados a provedores de IA.
+3. **Edição** — indique um caminho relativo a app/, como src/main.ts. Abra o arquivo, altere o texto, confira Antes e Depois e confirme o commit. Repita para os demais arquivos. No primeiro commit, os modelos originais intactos de README.md e .gitignore também são incluídos. Para usar outro editor, faça o commit em app/ e clique em Atualizar.
+4. **Entrega** — confira o SHA do HEAD e confirme Entregar commit para testes. É necessário um novo commit e uma árvore limpa. Liberar reserva encerra a atribuição e preserva o código.
+5. **Testes guiados** — abra a aplicação separadamente, reproduza cada critério e informe resultado e evidência na central. Um passo não testado pode ser retomado. Uma falha exige nova entrega. Quando todos passarem, o responsável pode confirmar Aceitar entrega. O painel usa o mesmo estado da CLI.
+
+O editor trabalha com um arquivo de texto por commit, até 250.000 bytes, nas extensões html, js, jsx, ts, tsx, css, md, mjs e json. Use caminhos simples sem espaços. Não há exclusão de arquivos nem push. Se o Git falhar após gravar o arquivo, revise a árvore e o índice de app/ antes de continuar. Não há publicação automática.
+
+Execute `pnpm run audit:web` para reproduzir o fluxo com um Kanban temporário. Consulte o [relatório M10](docs/reports/m10-central.md).
