@@ -311,3 +311,18 @@ describe('vitest.config', () => {
     expect(vitestConfig.test?.exclude).toContain('app/**');
   });
 });
+
+it('recusa regra posterior que reintroduz app/ no scaffold', () => {
+  createScaffold('/app/\n!/app/\n');
+  expect(activate(root,env()).ok).toBe(false);
+  expect(existsSync(join(root,'.git'))).toBe(false);
+  expect(existsSync(join(root,'app'))).toBe(false);
+});
+
+it('não considera uma pasta .git vazia como repositório ativado', () => {
+  createScaffold();
+  realGit(['init','--quiet'],root);
+  mkdirSync(join(root,'app','.git'),{recursive:true});
+  expect(activate(root,env()).ok).toBe(false);
+  expect(existsSync(join(root,'app','.git'))).toBe(true);
+});
