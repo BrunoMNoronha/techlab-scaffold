@@ -5,6 +5,7 @@ import { lstatSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync
 import { plan, sections } from '../plan/project.ts';
 import { features, order, type Feature } from '../plan/features.ts';
 import { design } from '../design/design.ts';
+import { act, central } from './central.ts';
 import { board } from '../qa/model.ts';
 
 function read(path:string) {
@@ -75,6 +76,7 @@ export function web(root:string) {
     res.setHeader('Content-Type','application/json; charset=utf-8');
     try {
       if (req.method==='GET') {
+        if (/^\/api\/central\/F-\d{3,}$/.test(route)) return res.end(JSON.stringify(central(root,basename(route))));
         if (route==='/api/project') return res.end(JSON.stringify(data(root)));
         if (route==='/api/board') return res.end(JSON.stringify(board(root)));
         if (route==='/api/plan') return res.end(JSON.stringify(plan(root)));
@@ -84,14 +86,15 @@ export function web(root:string) {
           res.setHeader('Content-Type',(route==='/'?'text/html':route.endsWith('.js')?'text/javascript':'text/css')+'; charset=utf-8');
           return res.end(file);
         }
-      } else if (req.method==='POST' && route==='/api/project') {
+      } else if (req.method==='POST' && ['/api/project','/api/central'].includes(route)) {
         let raw = '';
         req.setEncoding('utf8');
         for await (const chunk of req) {
           raw+=chunk;
           if (raw.length>500000) return res.writeHead(413).end(JSON.stringify('Rascunho muito grande.'));
         }
-        return res.end(JSON.stringify(change(root,JSON.parse(raw))));
+        const body=JSON.parse(raw);
+        return res.end(JSON.stringify(route==='/api/central'?act(root,body):change(root,body)));
       }
       res.writeHead(404).end();
     } catch (e) {
