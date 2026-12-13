@@ -2,6 +2,31 @@
 
 Scaffold reutilizável para desenvolvimento de software com agentes de IA, orientado a especificações (SDD).
 
+## Início rápido · M12
+
+Extraia o ZIP em uma pasta nova, abra um terminal nessa pasta e execute com Node.js 24, Git 2.28 ou posterior e pnpm 10.28.0 disponíveis. O assistente pergunta o nome, o perfil e o agente preferido. A instalação precisa de rede ou de pacotes já disponíveis no cache do pnpm.
+
+```sh
+node setup.mjs
+```
+
+Para usar os padrões sem perguntas, execute `node setup.mjs --yes`. O padrão de uma cópia nova é web. Para iniciar a interface depois da instalação, execute `pnpm web` e abra o endereço local mostrado. Em uma reinstalação, os valores anteriores são mantidos salvo alteração explícita.
+
+| Perfil | O que instala | Como usar |
+|---|---|---|
+| cli | Ferramentas de terminal e testes unitários | `node setup.mjs --yes --profile cli` |
+| web | CLI, interface e build | `node setup.mjs --yes --profile web` |
+| full | Web e auditorias com Chromium | `node setup.mjs --yes --profile full` |
+
+Combine com `--name "Meu projeto"` e `--agent auto`, `claude`, `codex` ou `gemini`. A preferência só pré-seleciona a CLI. Instalação e autenticação de agentes são opcionais e separadas. O assistente não instala ferramentas globais nem configura identidade Git. Use `pnpm run setup` se já estiver com as dependências instaladas. O prefixo run evita conflito com comandos internos do pnpm.
+
+### Diagnóstico e manutenção
+
+- `node setup.mjs --doctor` verifica o ambiente sem ativar ou instalar. Com `--json`, retorna dados para automação. Código 0 significa pronto, inclusive com avisos opcionais. Código 1 indica erro ou pendência. Use `--profile full` para consultar o perfil completo.
+- Em **Configuração**, altere nome e agente, consulte o diagnóstico ou repita a verificação. As preferências ficam em `.techlab-local/settings.json`, ignorado pelo Git. Para trocar de perfil, rode o instalador novamente. Trocar para um perfil menor não remove pacotes.
+- Na primeira ativação por clone, o M1 pode renomear origin herdado para scaffold. O instalador recusa conflito em app/. Se uma instalação falhar, corrija o erro e repita. Pacotes já instalados podem permanecer.
+- Para distribuir o modelo, rode `pnpm run dist:scaffold` em uma cópia Git limpa do projeto-base, com PROJECT.md vazio. O comando cria ZIP e arquivo SHA-256 em dist/ a partir dos arquivos versionados listados em tools/setup/manifest.json. Revise a lista e os conteúdos antes de compartilhar. Não execute em projetos personalizados. O comando `pnpm package` continua exclusivo da aplicação final.
+
 ## Estrutura
 | Caminho | Papel |
 |---|---|
