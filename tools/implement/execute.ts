@@ -1,11 +1,12 @@
 import { execFileSync } from 'node:child_process';
 import { existsSync, lstatSync, mkdirSync, readFileSync, realpathSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { board } from '../qa/model.ts';
 import { features } from '../plan/features.ts';
 import { review } from '../review/review.ts';
 
 type Reservation = { id:string; owner:string; hash:string; baseline:string; dependencies:string[] };
-type State = { active: Reservation[]; deliveries: (Reservation & { commit:string; date:string })[] };
+export type State = { active: Reservation[]; deliveries: (Reservation & { commit:string; date:string })[] };
 
 export function execute(root:string, id:string, owner:string, action='reserve', sha='') {
   if (!id || !owner || !/^F-\d{3,}$/.test(id) || !/^[\w.-]{1,64}$/.test(owner))
@@ -45,6 +46,7 @@ export function execute(root:string, id:string, owner:string, action='reserve', 
     const revision = review(root,id);
     if (!revision.accepted) throw Error('Aceite pendente: '+id);
     const dependencies:string[] = [];
+    const phases = task.dependencias.length ? board(root).rows : [];
     const visited = new Set<string>();
     function check(dep:string) {
       if (visited.has(dep)) return;
@@ -53,6 +55,8 @@ export function execute(root:string, id:string, owner:string, action='reserve', 
       const delivery = state.deliveries.findLast(d => d.id === dep && d.hash === r.hash);
       if (!r.accepted || !delivery || !/^[a-f0-9]{40,64}$/.test(delivery.commit))
         throw Error('Dependência pendente: '+dep);
+      const phase = phases.find(row => row.id===dep)?.phase;
+      if (phase !== 'Aceita' && phase !== 'Em teste') throw Error('Dependência pendente: '+dep);
       git('merge-base','--is-ancestor',delivery.commit,'HEAD');
       dependencies.push(dep+' '+delivery.commit);
       items.find(f => f.id === dep)!.dependencias.forEach(check);
