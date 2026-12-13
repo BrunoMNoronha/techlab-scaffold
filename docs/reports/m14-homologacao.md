@@ -24,4 +24,10 @@ Consulte o fluxo Distribuição do scaffold para a revisão exata. Exigir aprova
 
 O ZIP de ensaio com 115 arquivos passou na verificação SHA-256 e na extração. A instalação full em Linux x64 com Node.js 24.24.0 retornou ready=true. TypeScript e 86 testes em 14 arquivos passaram. O Chromium 158 concluiu o fluxo web com agentes simulados. O Kanban aceitou 2 de 2 funcionalidades e passou nas larguras de 1280 e 360 px. O ensaio antecedeu a inclusão deste registro.
 
-A consulta de execuções da revisão ecf8f33 não retornou resultados e a interface web de Actions retornou 404 na sessão disponível. Windows e macOS seguem sem comprovação. A release não foi publicada.
+## Homologação nativa no GitHub Actions
+
+A sessão autenticada mostrou duas falhas anteriores no empacotamento. O arquivo setup.cmd estava armazenado com CRLF no índice Git. A regra eol=crlf exige LF no índice e converte para CRLF na extração. Um clone limpo reproduziu o problema. A revisão 4d276a2 normalizou o arquivo e manteve o teste de árvore limpa. O ZIP preserva os finais de linha do Windows.
+
+A [execução 3](https://github.com/BrunoMNoronha/techlab-scaffold/actions/runs/49143084353) passou no empacotamento e nas três plataformas com o mesmo ZIP. Windows e macOS passaram na instalação web, diagnóstico e TypeScript. Linux passou também na instalação full, testes e auditorias com Chromium. Os avisos de descontinuação de ações baseadas em Node 20 devem ser tratados na manutenção do workflow.
+
+A sessão do navegador permitiu validar o Actions. As CLIs precisam de autenticação própria. Nenhum segredo de provedor estava configurado no repositório. A publicação de v0.2.0 continua pendente dos três testes reais com credenciais válidas.
