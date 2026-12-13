@@ -5,6 +5,8 @@ import { lstatSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync
 import { plan, sections } from '../plan/project.ts';
 import { features, order, type Feature } from '../plan/features.ts';
 import { design } from '../design/design.ts';
+import { settings,saveSettings } from '../setup/settings.ts';
+import { doctor } from '../setup/doctor.ts';
 import { runner } from '../agents/runner.ts';
 import { act, central } from './central.ts';
 import { board } from '../qa/model.ts';
@@ -25,7 +27,7 @@ function snapshot(root:string) {
 function data(root:string) {
   const {text,revision,items} = snapshot(root);
   const questions = sections(text).map(({name,value})=>({name,value:/^_?pendente_?$/i.test(value)?'':value}));
-  return {name:basename(root),questions,items,revision};
+  return {name:settings(root).name,questions,items,revision};
 }
 function change(root:string, body:{revision:string; answers?:string[]; feature?:Feature; edit?:boolean}) {
   const {text,revision,dir,items} = snapshot(root);
@@ -79,7 +81,8 @@ export function web(root:string, options:Parameters<typeof runner>[1]={}) {
     try {
       if (req.method==='GET') {
         if (/^\/api\/central\/F-\d{3,}$/.test(route)) return res.end(JSON.stringify(central(root,basename(route))));
-        if (route==='/api/agents') return res.end(JSON.stringify(agents.status()));
+        if (route==='/api/environment')return res.end(JSON.stringify({config:settings(root),report:doctor(root)}));
+        if (route==='/api/agents') return res.end(JSON.stringify({...agents.status(),preferred:settings(root).agent}));
         if (route==='/api/project') return res.end(JSON.stringify(data(root)));
         if (route==='/api/board') return res.end(JSON.stringify(board(root)));
         if (route==='/api/plan') return res.end(JSON.stringify(plan(root)));
@@ -89,7 +92,7 @@ export function web(root:string, options:Parameters<typeof runner>[1]={}) {
           res.setHeader('Content-Type',(route==='/'?'text/html':route.endsWith('.js')?'text/javascript':'text/css')+'; charset=utf-8');
           return res.end(file);
         }
-      } else if (req.method==='POST' && ['/api/project','/api/central','/api/agents'].includes(route)) {
+      } else if (req.method==='POST' && ['/api/project','/api/central','/api/agents','/api/settings'].includes(route)) {
         let raw = '';
         req.setEncoding('utf8');
         for await (const chunk of req) {
@@ -99,6 +102,13 @@ export function web(root:string, options:Parameters<typeof runner>[1]={}) {
         const body=JSON.parse(raw);
         if(route==='/api/agents')return res.end(JSON.stringify(agents.request(body)));
         if(agents.busy())throw Error('Aguarde ou cancele a execução antes de alterar o projeto.');
+        if(route==='/api/settings'){
+          const config=settings(root);
+          const report=doctor(root,config.profile);
+          if(report.checks.some(c=>['Exclusões Git','Isolamento'].includes(c.item)&&c.level!=='ok'))
+            throw Error('Confirme o isolamento Git antes de salvar as preferências.');
+          return res.end(JSON.stringify(saveSettings(root,{name:body.name,agent:body.agent,profile:config.profile},body.version)));
+        }
         return res.end(JSON.stringify(route==='/api/central'?act(root,body):change(root,body)));
       }
       res.writeHead(404).end();
