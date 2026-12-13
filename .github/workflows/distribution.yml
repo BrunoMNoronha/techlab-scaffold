@@ -1,0 +1,66 @@
+name: Distribuição do scaffold
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10.28.0
+      - run: node tools/setup/distribute.ts
+      - run: cd dist && sha256sum -c *.sha256
+      - uses: actions/upload-artifact@v4
+        with:
+          name: candidato
+          path: dist/*
+  smoke:
+    needs: package
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10.28.0
+      - uses: actions/download-artifact@v4
+        with:
+          name: candidato
+      - shell: pwsh
+        run: |
+          $zip = Get-Item *.zip
+          $meta = Get-Content *.json -Raw | ConvertFrom-Json
+          if ((Get-FileHash $zip.FullName).Hash -ne $meta.sha256) { throw 'SHA-256 inválido' }
+          Expand-Archive $zip.FullName 'Teste M13'
+          $dir = Get-ChildItem 'Teste M13' -Directory
+          "ROOT=$($dir.FullName)" >> $env:GITHUB_ENV
+      - if: runner.os == 'Windows'
+        shell: pwsh
+        run: '& "$env:ROOT/setup.cmd" --yes --profile web'
+      - if: runner.os != 'Windows'
+        shell: bash
+        run: sh "$ROOT/setup.sh" --yes --profile web
+      - shell: bash
+        run: |
+          cd "$ROOT"
+          node setup.mjs --doctor --json
+          pnpm typecheck
+          if [[ "$RUNNER_OS" == Linux ]]; then
+            node setup.mjs --yes --profile full
+            pnpm test
+            pnpm run audit:web
+            pnpm run audit:kanban
+          fi
