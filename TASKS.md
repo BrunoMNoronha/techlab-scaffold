@@ -18,3 +18,4 @@
 - M7 · Verificação de arquivos, aceites, pacote tar.gz e SHA-256. 52 testes passaram em 8 arquivos e pnpm typecheck passou. Piloto isolado executado após bloqueio e correção de marcador fictício. Sem pacote de aplicação real.
 - M8 · Auditoria integrada do Kanban concluída. Dois defeitos de isolamento corrigidos. 54 testes, typecheck e cenário Chromium offline passaram. Evidências em docs/reports/m8-kanban.md.
 - M9 · Interface local React/Vite, formulários, instruções e painel integrados. 57 testes, typecheck, build e auditoria Chromium passaram. Evidências em docs/reports/m9-web.md.
+- M10 · Central web com revisão, fila de reservas, contexto, edição, commits locais, entrega e testes guiados. 62 testes, typecheck, build e auditorias web e CLI passaram. Ver docs/reports/m10-central.md.
