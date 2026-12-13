@@ -16,6 +16,7 @@
     "plan": "node tools/plan/cli.ts",
     "design": "node tools/design/cli.ts",
     "review": "node tools/review/cli.ts",
+    "implement": "node tools/implement/cli.ts",
     "test": "vitest run",
     "typecheck": "tsc"
   },
