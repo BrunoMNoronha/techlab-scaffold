@@ -66,3 +66,21 @@ Apenas os nomes selecionados entram no texto. Anexe os recursos manualmente ao u
 Escreva a conclusão visual em design/F-001.md, além da lista de referências. Se não houver interface, explique o motivo. Execute `pnpm review F-001` e confira o plano, a conclusão e as referências. Apenas após a decisão humana, o responsável pode executar `pnpm review F-001 --approve HASH "Nome"` com o hash exibido e seu nome.
 
 O registro Markdown em docs/decisions/ identifica a revisão. A autoria é declarada localmente, sem autenticação. Alterar o plano de qualquer funcionalidade ou o design selecionado muda o hash. Rode novamente a revisão para verificar o estado. Não há execução automática.
+
+## Reserva e entrega para testes
+
+Depois da ativação e do aceite humano da revisão, execute na raiz:
+
+```sh
+pnpm implement F-001 dev-1
+```
+
+O comando reserva a tarefa e imprime o contexto para copiar ao agente. Repetir com o mesmo executor recupera o contexto. Trabalhe apenas em app/ e revise o diff antes de criar o commit da funcionalidade. Com a árvore limpa, consulte o SHA completo com `git -C app rev-parse HEAD` e substitua SHA no comando abaixo.
+
+```sh
+pnpm implement F-001 dev-1 --deliver SHA
+```
+
+A entrega libera a reserva e registra o commit para testes. A verificação do histórico Git não comprova que o código satisfaz os critérios. Para desistir ou refazer uma reserva desatualizada, use `pnpm implement F-001 dev-1 --release`. Isso preserva o código.
+
+As reservas coordenam processos na mesma cópia. O nome do executor é declarado localmente. Use identificadores distintos e evite alterações simultâneas na mesma árvore de trabalho. Consulte [a especificação](docs/specs/execucao.md).
