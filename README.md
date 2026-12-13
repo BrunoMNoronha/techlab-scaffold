@@ -110,3 +110,25 @@ Execute o mesmo comando para retomar. Quando todos os passos passarem, digite `A
 Abra `.techlab-local/painel.html` no navegador. Expanda cada funcionalidade para ver resultados, responsáveis pelos testes e evidências. Rode `pnpm status` novamente e recarregue a página após alterações. A porcentagem considera todas as funcionalidades especificadas. Com uma aceita em duas, o painel mostra 50%.
 
 Os eventos ficam em `.techlab-local/qa.json` nesta cópia. A página contém as observações inseridas. Não publique essa pasta. Uma alteração do HEAD durante um roteiro incompleto exige repetir os testes no novo commit. Consulte [as regras do M6](docs/specs/qa.md).
+
+## M7 · Verificação e empacotamento local
+
+Inclua em `app/README.md` as instruções para instalar e executar a aplicação em pasta limpa. Conclua as entregas e os aceites do M6. Feche as reservas e confirme que o Git de app/ está limpo. Pelo menos uma funcionalidade deve ter sido testada e aceita no HEAD final. Para um commit posterior, faça uma nova entrega da alteração pelo M5 e repita os testes do M6.
+
+```sh
+pnpm check
+pnpm package
+```
+
+O primeiro comando valida o escopo e inspeciona o commit. O segundo repete as verificações e exige o utilitário tar com gzip e suporte a links físicos no sistema de arquivos local. O resultado fica em `.techlab-local/app-<commit>.tar.gz`. A saída inclui o commit, a quantidade de arquivos e o SHA-256 do pacote. Guarde esse resumo para conferir a integridade da cópia. Um pacote existente permanece intacto.
+
+O arquivo contém os fontes versionados de app/ diretamente na raiz. O processo não executa build, instalação, scripts ou publicação. Em outro diretório vazio, extraia o pacote com `tar -xzf CAMINHO_DO_PACOTE` e siga o README da aplicação. Confirme os fluxos principais sem o scaffold antes de distribuir.
+
+### Como tratar bloqueios
+
+- **Credencial ou arquivo privado** — revise o caminho indicado. Remova dados privados da entrega, troque credenciais expostas e revise o histórico separadamente. O verificador só examina o commit a empacotar.
+- **Referência externa** — inclua no projeto os recursos necessários ou declare dependências instaláveis. Links simbólicos e submódulos são recusados.
+- **Formato ou tamanho** — o limite é 64 MiB por arquivo. Alguns binários e extensões como .sql, .log e .pem são bloqueados conservadoramente. Veja os padrões em tools/release/scan.ts.
+- **Escopo ou aceite** — consulte `pnpm status`. O painel mostra a fase de cada tarefa. Uma correção de código exige novo commit, entrega e validação.
+
+A análise por padrões pode gerar falsos positivos e deixar passar dados sensíveis. Também não resolve todas as dependências dinâmicas. Revise o conteúdo manualmente antes de publicar.
