@@ -1,5 +1,5 @@
 import { execFileSync } from 'node:child_process';
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 export interface ActivationEnv {
@@ -14,6 +14,9 @@ export interface ActivationResult {
 }
 
 export class ActivationError extends Error {}
+
+/** --initial-branch exige Git 2.28. */
+export const MIN_GIT_VERSION = '2.28.0';
 
 const APP_README = `# Aplicação
 
@@ -83,10 +86,19 @@ function checkEnvironment(root: string, env: ActivationEnv): string[] {
     errors.push('Execute a ativação com "pnpm activate" (npm e outros gerenciadores são vedados).');
   }
 
+  let gitVersionOutput: string | undefined;
   try {
-    env.git(['--version'], root);
+    gitVersionOutput = env.git(['--version'], root);
   } catch {
     errors.push('git não encontrado no PATH.');
+  }
+  if (gitVersionOutput !== undefined) {
+    const gitVersion = /(\d+\.\d+(?:\.\d+)?)/.exec(gitVersionOutput)?.[1];
+    if (!gitVersion) {
+      errors.push(`Não foi possível identificar a versão do git: "${gitVersionOutput.trim()}".`);
+    } else if (!satisfiesMinimum(gitVersion, `>=${MIN_GIT_VERSION}`)) {
+      errors.push(`git ${gitVersion} não atende ao mínimo ${MIN_GIT_VERSION}.`);
+    }
   }
 
   const gitignorePath = join(root, '.gitignore');
@@ -102,14 +114,29 @@ function checkEnvironment(root: string, env: ActivationEnv): string[] {
   return errors;
 }
 
-/** Reduz uma URL Git a "host/caminho" para comparar HTTPS, SSH e scp-like. */
+const SHORTCUT_HOSTS: Record<string, string> = {
+  github: 'github.com',
+  gitlab: 'gitlab.com',
+  bitbucket: 'bitbucket.org',
+};
+
+/**
+ * Reduz uma URL Git a "host/caminho" para comparar HTTPS, SSH, scp-like e os
+ * atalhos de package.json ("github:user/repo", "gitlab:user/repo", "user/repo").
+ */
 export function normalizeGitUrl(url: string): string {
   let value = url.trim().toLowerCase();
+  const shortcut = /^(github|gitlab|bitbucket):([^/]+\/[^/]+)$/.exec(value);
+  if (shortcut) {
+    value = `${SHORTCUT_HOSTS[shortcut[1]]}/${shortcut[2]}`;
+  } else if (/^[^/:@.]+\/[^/:@]+$/.test(value)) {
+    value = `github.com/${value}`;
+  }
   value = value.replace(/^[a-z+]+:\/\//, '');
   value = value.replace(/^[^@/]+@/, '');
   value = value.replace(/^([^/:]+):(?!\d+\/)/, '$1/');
   value = value.replace(/^([^/:]+):\d+\//, '$1/');
-  return value.replace(/\.git$/, '').replace(/\/+$/, '');
+  return value.replace(/\/+$/, '').replace(/\.git$/, '');
 }
 
 function readScaffoldRepository(root: string): string | undefined {
@@ -132,7 +159,7 @@ function handleInheritedOrigin(root: string, env: ActivationEnv): string[] {
   }
   const scaffoldRepository = readScaffoldRepository(root);
   if (!scaffoldRepository) {
-    return ['AVISO: package.json não declara "repository" do scaffold; "origin" mantido. Revise com "git remote -v".'];
+    return ['"origin" mantido porque o repositório do scaffold não está declarado. Revise com "git remote -v".'];
   }
   const originUrl = env.git(['remote', 'get-url', 'origin'], root).trim();
   if (normalizeGitUrl(originUrl) !== normalizeGitUrl(scaffoldRepository)) {
@@ -151,34 +178,61 @@ export function activate(root: string, env: ActivationEnv = defaultEnv()): Activ
   }
 
   const messages: string[] = ['Ambiente verificado: Node.js, pnpm, git e .gitignore.'];
+  if (!readScaffoldRepository(root)) {
+    messages.push(
+      'AVISO: package.json não declara "repository" do scaffold; um "origin" herdado de git clone não será renomeado.',
+    );
+  }
+  const rootGit = join(root, '.git');
   const appDir = join(root, 'app');
   const appGit = join(appDir, '.git');
 
-  if (existsSync(appDir) && !existsSync(appGit)) {
+  if (existsSync(appGit)) {
+    messages.push('Projeto já ativado (app/.git existe); nada alterado.');
+    return { ok: true, messages };
+  }
+
+  if (existsSync(appDir)) {
     return {
       ok: false,
       messages: [...messages, 'ERRO: app/ existe sem repositório Git próprio. Nada foi alterado; revise app/ manualmente.'],
     };
   }
 
-  if (existsSync(join(root, '.git'))) {
-    messages.push('Repositório do scaffold já existe; histórico mantido.');
+  const created: string[] = [];
+  try {
+    if (existsSync(rootGit)) {
+      messages.push('Repositório do scaffold já existe; histórico mantido.');
+    } else {
+      env.git(['init', '--quiet'], root);
+      created.push(rootGit);
+      messages.push('Repositório Git do scaffold criado na raiz.');
+    }
+
+    mkdirSync(appDir);
+    created.push(appDir);
+    env.git(['init', '--quiet', '--initial-branch=main'], appDir);
+    writeFileSync(join(appDir, 'README.md'), APP_README);
+    writeFileSync(join(appDir, '.gitignore'), APP_GITIGNORE);
+    messages.push('app/ criado com repositório Git próprio (branch main), README.md e .gitignore.');
+  } catch (error) {
+    for (const path of created.reverse()) {
+      rmSync(path, { recursive: true, force: true });
+    }
+    return {
+      ok: false,
+      messages: [
+        ...messages,
+        `ERRO: falha ao criar os repositórios: ${(error as Error).message.trim()}`,
+        'Tudo o que esta execução criou foi removido; corrija o problema e execute "pnpm activate" novamente.',
+      ],
+    };
+  }
+
+  // Remotes só mudam depois que app/ foi criado com sucesso.
+  if (!created.includes(rootGit)) {
     messages.push(...handleInheritedOrigin(root, env));
-  } else {
-    env.git(['init', '--quiet'], root);
-    messages.push('Repositório Git do scaffold criado na raiz.');
   }
-
-  if (existsSync(appGit)) {
-    messages.push('app/ já ativado; nada alterado.');
-    return { ok: true, messages };
-  }
-
-  mkdirSync(appDir, { recursive: true });
-  env.git(['init', '--quiet', '--initial-branch=main'], appDir);
-  writeFileSync(join(appDir, 'README.md'), APP_README);
-  writeFileSync(join(appDir, '.gitignore'), APP_GITIGNORE);
-  messages.push('app/ criado com repositório Git próprio (branch main), README.md e .gitignore.');
 
   return { ok: true, messages };
 }
