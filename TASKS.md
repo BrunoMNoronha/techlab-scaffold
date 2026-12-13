@@ -22,3 +22,4 @@
 - M11 · Claude Code, Codex e Gemini CLI na central. Prévia, eventos, cancelamento e propostas revisáveis. 73 testes e duas auditorias passaram com agentes simulados. Chamadas autenticadas não realizadas. Ver docs/reports/m11-agentes.md.
 - M12 · Instalação por perfil, configuração local, diagnóstico e distribuição com SHA-256. Ver docs/reports/m12-instalacao.md.
 - M13 · Candidata 0.2.0, distribuição universal, matriz de homologação e atualizador por tags. Pendentes validações nativas Windows e macOS e autorização de publicação. Ver docs/reports/m13-distribuicao.md.
+- M14 · Em homologação. Auditoria dos lockfiles e teste das três CLIs reais executados. Sem propostas válidas. Exigir matriz verde e três integrações aprovadas antes de publicar. Ver docs/reports/m14-homologacao.md.
