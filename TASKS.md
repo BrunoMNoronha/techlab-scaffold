@@ -21,3 +21,4 @@
 - M10 · Central web com revisão, fila de reservas, contexto, edição, commits locais, entrega e testes guiados. 62 testes, typecheck, build e auditorias web e CLI passaram. Ver docs/reports/m10-central.md.
 - M11 · Claude Code, Codex e Gemini CLI na central. Prévia, eventos, cancelamento e propostas revisáveis. 73 testes e duas auditorias passaram com agentes simulados. Chamadas autenticadas não realizadas. Ver docs/reports/m11-agentes.md.
 - M12 · Instalação por perfil, configuração local, diagnóstico e distribuição com SHA-256. Ver docs/reports/m12-instalacao.md.
+- M13 · Candidata 0.2.0, distribuição universal, matriz de homologação e atualizador por tags. Pendentes validações nativas Windows e macOS e autorização de publicação. Ver docs/reports/m13-distribuicao.md.
