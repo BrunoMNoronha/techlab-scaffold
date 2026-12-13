@@ -12,6 +12,9 @@
     "node": ">=22.18"
   },
   "scripts": {
+    "setup": "node setup.mjs",
+    "doctor": "node setup.mjs --doctor",
+    "dist:scaffold": "node tools/setup/distribute.ts",
     "activate": "node tools/activate/cli.ts",
     "plan": "node tools/plan/cli.ts",
     "design": "node tools/design/cli.ts",
