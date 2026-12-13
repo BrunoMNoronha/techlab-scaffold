@@ -1,0 +1,5 @@
+# M13 · Distribuição e atualização
+
+Preparar a versão 0.2.0 sem publicar ou criar tags. Distribuir um ZIP universal com fontes em LF, lockfiles, instaladores para Windows e sistemas POSIX, checksum e metadados de versão. Validar instalação web e diagnóstico em matriz com Windows, Linux e macOS, usando Node 24 e pnpm 10.28.0. Auditorias com Chromium empacotado permanecem no Linux.
+
+Consultar tags estáveis vMAJOR.MINOR.PATCH do repositório oficial. Exibir versão disponível sem alterar o projeto. Mediante --apply, atualizar automaticamente arquivos de ferramentas, dependências e instaladores a partir da revisão consultada. Não fazer downgrade nem mudar de major. Comparar com a base instalada antes de alterar, preservar arquivos personalizados, abortar em conflitos e manter cópia de segurança. Restaurar fontes se a instalação falhar. Preservar app/, PROJECT.md, documentos do projeto, preferências e Git. Aceitar como origem inicial o commit M12. Exercitar o fluxo com um repositório temporário sem publicar.
