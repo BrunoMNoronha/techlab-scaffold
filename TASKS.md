@@ -19,3 +19,4 @@
 - M8 · Auditoria integrada do Kanban concluída. Dois defeitos de isolamento corrigidos. 54 testes, typecheck e cenário Chromium offline passaram. Evidências em docs/reports/m8-kanban.md.
 - M9 · Interface local React/Vite, formulários, instruções e painel integrados. 57 testes, typecheck, build e auditoria Chromium passaram. Evidências em docs/reports/m9-web.md.
 - M10 · Central web com revisão, fila de reservas, contexto, edição, commits locais, entrega e testes guiados. 62 testes, typecheck, build e auditorias web e CLI passaram. Ver docs/reports/m10-central.md.
+- M11 · Claude Code, Codex e Gemini CLI na central. Prévia, eventos, cancelamento e propostas revisáveis. 73 testes e duas auditorias passaram com agentes simulados. Chamadas autenticadas não realizadas. Ver docs/reports/m11-agentes.md.
