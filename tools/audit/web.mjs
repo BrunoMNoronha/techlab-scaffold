@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { once } from 'node:events';
 import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { pathToFileURL } from 'node:url';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import chromium from '@sparticuz/chromium';
@@ -9,9 +10,8 @@ import { chromium as playwright } from 'playwright-core';
 import { web } from '../web/server.ts';
 import { plan } from '../plan/project.ts';
 import { review } from '../review/review.ts';
-import { execute } from '../implement/execute.ts';
 import { activate } from '../activate/activate.ts';
-import { board,record } from '../qa/model.ts';
+import { board } from '../qa/model.ts';
 
 const root=mkdtempSync(join(tmpdir(),'kanban-web-'));
 const server=web(root);
@@ -27,7 +27,8 @@ try {
   assert.equal((await fetch(url+'/PROJECT.md')).status,404);
   assert.equal((await fetch(url+'/api/project',{headers:{Origin:'https://example.invalid','X-Techlab':'web'}})).status,403);
   browser=await playwright.launch({executablePath:await chromium.executablePath(),args:chromium.args.filter(arg=>arg!=='--disable-web-security')});
-  const page=await browser.newPage({viewport:{width:1360,height:950}});
+  const context=await browser.newContext({viewport:{width:1360,height:950}});
+  const page=await context.newPage();
   page.setDefaultTimeout(5000);
   const errors=[];
   page.on('pageerror',e=>errors.push(e.message));
@@ -83,21 +84,82 @@ try {
   await visible('0 de 2 aceitas · 0%');
   const app=join(root,'app');
   const git=(...args)=>execFileSync('git',args,{cwd:app,encoding:'utf8'}).trim();
+  git('config','user.name','Auditoria M10');
+  git('config','user.email','m10@example.invalid');
+  page.on('dialog',dialog=>dialog.accept());
+  const centralTab='Central de agentes';
+  const action=async name=>{
+    const pending=page.waitForResponse(r=>r.url().endsWith('/api/central')&&r.request().method()==='POST');
+    await button(name);
+    const response=await pending;
+    assert.equal(response.status(),200,await response.text());
+    await page.locator('.central>fieldset:not([disabled])').waitFor();
+  };
+  const editFile=async(path,content)=>{
+    await field('Arquivo em app/').fill(path);
+    await action('Abrir arquivo');
+    await field('Conteúdo do arquivo').fill(content);
+    await button('Revisar alteração');
+    await action('Criar commit local');
+    await page.getByText(/Commit local [a-f0-9]{40}/).waitFor();
+    assert.equal(readFileSync(join(app,path),'utf8'),content);
+  };
   for(const id of ['F-001','F-002']){
-    writeFileSync(join(root,'design',id+'.md'),'Quadro de duas colunas');
-    review(root,id,{hash:review(root,id).hash,name:'Simulação M9'});
-    execute(root,id,'teste');
+    await button(centralTab);
+    await field('Funcionalidade').selectOption(id);
+    await field('Responsável pela ação').fill('simulacao-m10');
+    await field('Conclusão visual').fill('Quadro de duas colunas. Foco visível.');
+    await action('Salvar design');
+    await action('Aprovar especificação');
+    assert.equal(review(root,id).accepted,true);
+    await action('Reservar e gerar contexto');
+    await page.locator('.central summary').click();
+    await page.locator('.central pre').filter({hasText:'simulacao-m10'}).waitFor();
     if(id==='F-001'){
-      const html=readFileSync(join(import.meta.dirname,'kanban/index.html'),'utf8');
-      writeFileSync(join(app,'index.html'),html.replace('<script src="move.js"></script>',''));
-    } else cpSync(join(import.meta.dirname,'kanban'),app,{recursive:true});
-    git('add','.');
-    git('-c','user.name=M9','-c','user.email=m9@example.invalid','commit','-qm',id);
-    execute(root,id,'teste','--deliver',git('rev-parse','HEAD'));
-    let row=board(root).rows.find(r=>r.id===id);
-    row=record(root,id,row.token,'simulacao',1,'passou','Registro simulado '+id);
-    record(root,id,row.token,'simulacao',0,'aceita','Simulação');
-    await button('↻ Atualizar');
+      await action('Liberar reserva');
+      await action('Reservar e gerar contexto');
+      if(process.env.M10_SCREEN)await page.screenshot({path:process.env.M10_SCREEN,fullPage:true});
+    }
+    const html=readFileSync(join(import.meta.dirname,'kanban/index.html'),'utf8');
+    if(id==='F-001') await editFile('index.html',html.replace('<script src="move.js"></script>',''));
+    else {
+      await editFile('move.js',readFileSync(join(import.meta.dirname,'kanban/move.js'),'utf8'));
+      await editFile('index.html',html);
+    }
+    assert.equal(git('status','--porcelain'),'');
+    await action('Entregar commit para testes');
+    if(id==='F-001'){
+      await field('Resultado').selectOption('não testado');
+      await field('Observação e evidência').fill('Pausa de auditoria');
+      await action('Registrar resultado');
+      assert.equal(await page.getByRole('button',{name:'Aceitar entrega'}).isDisabled(),true);
+      await button('Painel');await button(centralTab);
+      await field('Responsável pela ação').fill('simulacao-m10');
+      await page.getByText(/Pausa de auditoria/).waitFor();
+    }
+    const pilot=await page.context().newPage();
+    pilot.setDefaultTimeout(4000);
+    await pilot.goto(pathToFileURL(join(app,'index.html')).href);
+    const title=pilot.getByRole('textbox');
+    await title.fill('   ');
+    await title.press('Enter');
+    assert.equal(await pilot.locator('article').count(),0);
+    await title.fill(' Revisar ');
+    await title.press('Enter');
+    assert.equal(await pilot.locator('#todo span').textContent(),'Revisar');
+    if(id==='F-002'){
+      await pilot.getByRole('button',{name:'Iniciar Revisar'}).click();
+      assert.equal(await pilot.locator('#todo article').count(),0);
+      assert.deepEqual(await pilot.locator('#doing span').allTextContents(),['Revisar']);
+    }
+    await pilot.close();
+    await field('Resultado').selectOption('passou');
+    await field('Observação e evidência').fill('Registro simulado '+id+(id==='F-001'?' · Título vazio recusado':' · Cartão movido sem duplicação'));
+    if(process.env.M10_TEST&&id==='F-002')await page.screenshot({path:process.env.M10_TEST,fullPage:true});
+    await action('Registrar resultado');
+    await action('Aceitar entrega');
+    assert.equal(board(root).rows.find(r=>r.id===id).phase,'Aceita');
+    await button('Painel');
     await visible(board(root).summary);
     console.log(board(root).summary);
   }
@@ -106,7 +168,7 @@ try {
   await page.locator('summary').first().click();
   await page.getByText(/Registro simulado F-001/).waitFor();
   await page.setViewportSize({width:360,height:800});
-  for(const label of ['Painel','Instruções','Funcionalidades','Planejador']){
+  for(const label of ['Central de agentes','Painel','Instruções','Funcionalidades','Planejador']){
     await button(label);
     await page.getByRole('heading',{name:label,exact:true}).first().waitFor();
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),label);
@@ -120,7 +182,7 @@ try {
   assert.equal(readFileSync(file,'utf8'),changed);
   assert.equal(await page.getByRole('textbox',{name:'Motivo do projeto'}).inputValue(),'Rascunho de outra sessão');
   assert.deepEqual(errors,[]);
-  console.log('M9 OK · Chromium',browser.version());
+  console.log('M9 + M10 OK · Chromium',browser.version());
 } finally {
   await browser?.close();
   server.close();
