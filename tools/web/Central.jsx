@@ -1,5 +1,6 @@
 import React,{useEffect,useState} from 'react';
 import './central.css';
+import AgentPanel from './AgentPanel.jsx';
 
 const messages={
   approve:'Aprovar a especificação desta revisão?',
@@ -68,7 +69,7 @@ export default function Central({project,api,change,reset,dirty,go}){
         <div className="steps">{['Revisão','Implementação','Testes guiados'].map((s,i)=>
           <button key={s} aria-current={i===stage?'step':undefined} onClick={()=>{if(stage!==i&&discard())choose(i)}}><em>{i+1}</em>{s}</button>)}</div>
         {stage===0&&<Review key={data.version} {...{data,run,change,dirty}}/>}
-        {stage===1&&<Implementation key={data.version} {...{data,run,context,change,dirty,reset,actor}}/>}
+        {stage===1&&<Implementation key={data.version} {...{data,run,context,change,dirty,reset,actor,api}}/>}
         {stage===2&&<Testing key={data.version} {...{row,run,change,dirty}}/>}
       </>}
     </fieldset>}
@@ -88,7 +89,7 @@ function Review({data,run,change,dirty}){
   </section>
 }
 
-function Implementation({data,run,context,change,dirty,reset,actor}){
+function Implementation({data,run,context,change,dirty,reset,actor,api}){
   const {active,row,revision}=data;
   const [path,name]=useState('index.html'),[file,open]=useState(null),[code,write]=useState('');
   const [preview,view]=useState(false),[copied,copy]=useState(false);
@@ -109,7 +110,11 @@ function Implementation({data,run,context,change,dirty,reset,actor}){
       {context&&mine&&valid&&<details><summary>Contexto para o agente</summary><pre>{context}</pre>
         <button onClick={async()=>{try{await navigator.clipboard.writeText(context);copy(true)}catch{copy(false);alert('Selecione o texto para copiar.')}}}>{copied?'Copiado':'Copiar contexto'}</button></details>}
     </section>
-    {mine&&valid&&<><section><small>EDITOR LOCAL · APP/</small><h2>Implementar alteração</h2>
+    <AgentPanel {...{api,data,actor,dirty}} eligible={mine&&valid} onReview={(path,proposal)=>{
+      name(path);open({text:proposal.original});write(proposal.text);view(true);change();
+      requestAnimationFrame(()=>document.getElementById('editor')?.scrollIntoView());
+    }}/>
+    {mine&&valid&&<><section id="editor"><small>EDITOR LOCAL · APP/</small><h2>Implementar alteração</h2>
       <p>Abra ou crie um arquivo por vez. Você também pode trabalhar no seu editor e atualizar a central após o commit.</p>
       <label>Arquivo em app/<input aria-label="Arquivo em app/" disabled={!!file} value={path} onChange={e=>name(e.target.value)}/></label>
       {!file?<button onClick={start}>Abrir arquivo</button>:<>
