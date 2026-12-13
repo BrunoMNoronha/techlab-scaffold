@@ -204,8 +204,10 @@ export function activate(root: string, env: ActivationEnv = defaultEnv()): Activ
     if (existsSync(rootGit)) {
       messages.push('Repositório do scaffold já existe; histórico mantido.');
     } else {
-      env.git(['init', '--quiet'], root);
+      // Reserve a pasta antes do init para limpar apenas o que criamos, mesmo em falha parcial.
+      mkdirSync(rootGit);
       created.push(rootGit);
+      env.git(['init', '--quiet'], root);
       messages.push('Repositório Git do scaffold criado na raiz.');
     }
 
@@ -249,4 +251,3 @@ export function run(): void {
     process.exitCode = 1;
   }
 }
-
