@@ -29,7 +29,8 @@
     "audit:web": "pnpm --dir tools/web run build && node tools/audit/web.mjs",
     "test": "vitest run",
     "typecheck": "tsc",
-    "update:scaffold": "node tools/setup/update.ts"
+    "update:scaffold": "node tools/setup/update.ts",
+    "audit:live": "node tools/audit/live.mjs"
   },
   "devDependencies": {
     "@types/node": "^22.20.8",
