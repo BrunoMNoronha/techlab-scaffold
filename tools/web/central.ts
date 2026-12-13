@@ -28,7 +28,7 @@ function put(path:string, original:string|null, text:string) {
     renameSync(temp,path);
   } finally {rmSync(temp,{force:true});}
 }
-function source(app:string,path:string) {
+export function source(app:string,path:string) {
   if (typeof path!=='string' || !/^(?:[a-zA-Z0-9_][\w-]*\/)*[\w][\w.-]*\.(?:html|js|jsx|ts|tsx|css|md|mjs|json)$/.test(path))
     throw Error('Use um caminho relativo de código ou documentação dentro de app/.');
   let dir=app;
