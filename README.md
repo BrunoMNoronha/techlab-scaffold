@@ -49,3 +49,14 @@ Crie um arquivo por funcionalidade. Exemplo para `docs/specs/F-001.md`:
 ```
 
 Use `pnpm plan --export` para conferir pendências. Quando o plano estiver completo, use `pnpm --silent plan --export > plano.md` com um destino novo. A ordem considera dependências e prioridades. O resultado aguarda revisão humana.
+
+## Design por funcionalidade
+
+Com o plano completo, execute `pnpm design F-001`. O comando gera textos para telas, logotipo e consolidação. Para usar referências, coloque os arquivos em `design/extra/` e registre a seleção em `design/F-001.md`.
+
+```md
+- [x] quadro.svg
+- [ ] alternativa.png
+```
+
+Apenas os nomes selecionados entram no texto. Anexe os recursos manualmente ao usar uma ferramenta externa. Revise o resultado antes de implementar.
