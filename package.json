@@ -17,6 +17,8 @@
     "design": "node tools/design/cli.ts",
     "review": "node tools/review/cli.ts",
     "implement": "node tools/implement/cli.ts",
+    "qa": "node tools/qa/cli.ts",
+    "status": "node tools/qa/status.ts",
     "test": "vitest run",
     "typecheck": "tsc"
   },
