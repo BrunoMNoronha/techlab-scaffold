@@ -197,6 +197,26 @@ describe('activate', () => {
     expect(activate(root, testEnv).ok).toBe(true);
   });
 
+  it('limpa uma inicialização parcial da raiz e permite nova tentativa', () => {
+    createScaffold();
+    const failingEnv = env({
+      git: gitWith((args, cwd) => {
+        if (args[0] === 'init' && cwd === root) {
+          mkdirSync(join(root, '.git', 'objects'), { recursive: true });
+          throw new Error('falha parcial na raiz');
+        }
+        return undefined;
+      }),
+    });
+
+    const failed = activate(root, failingEnv);
+    expect(failed.ok).toBe(false);
+    expect(failed.messages.join('\n')).toContain('falha parcial na raiz');
+    expect(existsSync(join(root, '.git'))).toBe(false);
+    expect(existsSync(join(root, 'app'))).toBe(false);
+    expect(activate(root, env()).ok).toBe(true);
+  });
+
   it('desfaz o que criou quando o git init de app/ falha e permite nova tentativa', () => {
     createScaffold();
     const failingEnv = env({
