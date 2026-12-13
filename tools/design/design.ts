@@ -3,7 +3,7 @@ import { join } from 'node:path';
 import { plan, sections } from '../plan/project.ts';
 import { features } from '../plan/features.ts';
 
-function references(root: string, id: string) {
+export function references(root: string, id: string) {
   const dir = join(root,'design');
   const list = join(dir,id+'.md');
   let text: string;
