@@ -46,3 +46,7 @@ pnpm activate
 - Sem a regra `/app/` no `.gitignore`, ou executado fora do pnpm, ou sem git, ou com Node abaixo do mínimo: erro, nada criado.
 - `git status` na raiz não lista `app/` após a ativação.
 - Um teste com falha dentro de `app/` não afeta `pnpm test` na raiz.
+
+## Verificação de isolamento · M8
+
+A existência de app/.git só indica ativação válida se cada diretório for a raiz de um repositório Git e app/ for uma pasta local, ignorada de fato e ausente do índice da raiz. Verificar também na reativação. Se uma regra posterior anular /app/ ou se o repositório for inválido, recusar a ativação e preservar estruturas preexistentes.
