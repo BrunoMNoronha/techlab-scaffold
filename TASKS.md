@@ -1,7 +1,7 @@
 # Tasks
 
 ## Active
-- M7 · Verificação de segurança e empacotamento independente da aplicação.
+- Validação de uma aplicação real quando houver entrega e aceite. Nenhuma publicação automática.
 
 ## Waiting On
 
@@ -15,3 +15,4 @@
 - M4 · Revisão e aceite local por hash. 35 testes passaram e pnpm typecheck passou. Nenhuma funcionalidade real foi aprovada.
 - M5 · Reserva exclusiva local, contexto aprovado e entrega por commit. 40 testes passaram em 6 arquivos e pnpm typecheck passou. Validação em repositórios temporários.
 - M6 · Roteiro por critério, retomada, aceite humano e painel HTML offline. 45 testes passaram em 7 arquivos e pnpm typecheck passou. Inclui bloqueio de dependência com falha no M5.
+- M7 · Verificação de arquivos, aceites, pacote tar.gz e SHA-256. 52 testes passaram em 8 arquivos e pnpm typecheck passou. Piloto isolado executado após bloqueio e correção de marcador fictício. Sem pacote de aplicação real.
