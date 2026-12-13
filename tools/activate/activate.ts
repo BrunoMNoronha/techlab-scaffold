@@ -18,13 +18,13 @@ export class ActivationError extends Error {}
 /** --initial-branch exige Git 2.28. */
 export const MIN_GIT_VERSION = '2.28.0';
 
-const APP_README = `# Aplicação
+export const APP_README = `# Aplicação
 
 Código publicável do projeto. Este diretório tem repositório Git próprio e é ignorado pelo repositório do scaffold.
 Não dependa de nada fora de \`app/\`.
 `;
 
-const APP_GITIGNORE = `node_modules/
+export const APP_GITIGNORE = `node_modules/
 dist/
 .env
 .env.*
