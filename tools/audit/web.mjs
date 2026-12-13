@@ -14,7 +14,22 @@ import { activate } from '../activate/activate.ts';
 import { board } from '../qa/model.ts';
 
 const root=mkdtempSync(join(tmpdir(),'kanban-web-'));
-const server=web(root);
+// Only local doubles are visible to the web runner. Never use the host's provider accounts.
+const binaries=mkdtempSync(join(tmpdir(),'agents-web-'));
+for(const name of ['claude','codex','gemini']){
+  const script=`#!${process.execPath}
+    const fs=process.getBuiltinModule('fs');
+    if(!fs.readFileSync(0,'utf8').includes('F-001'))process.exit(2);
+    console.log(JSON.stringify({type:'turn.started'}));
+    if('${name}'==='claude')setInterval(()=>{},1000);
+    else {
+      fs.writeFileSync('index.html',${JSON.stringify(readFileSync(join(import.meta.dirname,'kanban/index.html'),'utf8').replace('<script src="move.js"></script>',''))});
+      setTimeout(()=>console.log(JSON.stringify({type:'turn.completed'})),2800);
+    }
+  `;
+  writeFileSync(join(binaries,name),script,{mode:0o700});
+}
+const server=web(root,{path:binaries});
 let browser;
 try {
   const source=resolve(import.meta.dirname,'../..');
@@ -121,7 +136,29 @@ try {
       if(process.env.M10_SCREEN)await page.screenshot({path:process.env.M10_SCREEN,fullPage:true});
     }
     const html=readFileSync(join(import.meta.dirname,'kanban/index.html'),'utf8');
-    if(id==='F-001') await editFile('index.html',html.replace('<script src="move.js"></script>',''));
+    if(id==='F-001'){
+      await button('Claude Code');
+      await button('Conferir envio');
+      await button('Iniciar execução');
+      await visible('Cancelar execução');
+      await button('Painel');
+      await button(centralTab);
+      await field('Responsável pela ação').fill('simulacao-m10');
+      await button('Cancelar execução');
+      await page.locator('.run p').filter({hasText:/^Cancelada$/}).waitFor();
+      await button('Codex');
+      await button('Conferir envio');
+      await button('Iniciar execução');
+      await visible('Cancelar execução');
+      if(process.env.M11_SCREEN){await page.locator('.run li').filter({hasText:'Analisando a tarefa'}).waitFor();await page.locator('.agents').screenshot({path:process.env.M11_SCREEN});}
+      await visible('Revisar index.html');
+      if(process.env.M11_REVIEW)await page.locator('.agents').screenshot({path:process.env.M11_REVIEW});
+      assert.equal(git('ls-files','index.html'),'');
+      await button('Revisar index.html');
+      await action('Criar commit local');
+      await page.getByText(/Commit local [a-f0-9]{40}/).waitFor();
+      assert.equal(readFileSync(join(app,'index.html'),'utf8'),html.replace('<script src="move.js"></script>',''));
+    }
     else {
       await editFile('move.js',readFileSync(join(import.meta.dirname,'kanban/move.js'),'utf8'));
       await editFile('index.html',html);
@@ -182,9 +219,10 @@ try {
   assert.equal(readFileSync(file,'utf8'),changed);
   assert.equal(await page.getByRole('textbox',{name:'Motivo do projeto'}).inputValue(),'Rascunho de outra sessão');
   assert.deepEqual(errors,[]);
-  console.log('M9 + M10 OK · Chromium',browser.version());
+  console.log('M9 + M10 + M11 (CLIs simuladas) OK · Chromium',browser.version());
 } finally {
   await browser?.close();
   server.close();
   rmSync(root,{recursive:true,force:true});
+  rmSync(binaries,{recursive:true,force:true});
 }
