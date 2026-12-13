@@ -1,0 +1,24 @@
+.central .selectors,.central .diff{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:16px}
+.central .selectors label{margin:22px 0;min-width:0}
+.central fieldset,.central .diff>div{min-width:0}
+.queue{background:#123945;color:white;padding:20px 24px;border-radius:14px;overflow-wrap:anywhere}
+.queue small{color:#92e4c8}.queue p{color:#d5e8ea;font-size:14px}
+.assignments{display:flex;flex-wrap:wrap;gap:10px;margin:8px 0}
+.assignments span{padding:4px 12px;background:#25505b;border-radius:8px}
+.central .steps{grid-template-columns:repeat(3,minmax(0,1fr))}
+.central .steps button{justify-content:center;overflow-wrap:anywhere}
+.central details{margin-top:16px}
+.success{padding:14px 18px;color:#085746;background:#d5f4e7;border-radius:10px;margin-bottom:16px;overflow-wrap:anywhere}
+.hash{font:13px/1.6 monospace;overflow-wrap:anywhere;margin:10px 0 18px}
+.central .code{font:14px/1.6 monospace;tab-size:2}
+.central .diff{grid-template-columns:repeat(2,minmax(0,1fr))}
+.criterion{display:flex;gap:12px;width:100%;justify-content:space-between;margin:8px 0;text-align:left;overflow-wrap:anywhere}
+.criterion[aria-pressed=true]{background:#e4f5ef;border-color:var(--teal)}
+.criterion b{color:var(--teal);flex:none}
+@media(max-width:720px){
+.central .selectors,.central .diff{display:block}
+.central .steps{grid-template-columns:1fr}
+.central .steps button{justify-content:start}
+.central .selectors label{margin:12px 0}
+.central .criterion{flex-wrap:wrap}
+}
