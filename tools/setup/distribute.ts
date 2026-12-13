@@ -1,3 +1,4 @@
+import {scan} from '../release/scan.ts';
 import {execFileSync} from 'node:child_process';
 import {createHash} from 'node:crypto';
 import {existsSync,lstatSync,mkdirSync,writeFileSync} from 'node:fs';
@@ -5,6 +6,14 @@ import {join} from 'node:path';
 import {pathToFileURL} from 'node:url';
 
 const sha=(data:Buffer)=>createHash('sha256').update(data).digest('hex');
+// Apenas revisões exatas dos exemplos fictícios e do controle de versão do QA.
+const reviewed:Record<string,string>={
+  "tools/activate/activate.test.ts": "b64fc94f72b1d1c55b6ea146fb5ead6f9dbf407d38c52bd929de2902effb3f46",
+  "tools/agents/runner.test.ts": "a8ee7b710692c47249ab1106a4e7c3e3e09c7fd2c8f2f913d94917283b76a543",
+  "tools/qa/model.ts": "b9b7f93575495cbf6aa40c29a0c784770d226e8e6c5e34b0bc6df5b63fbfeebb",
+  "tools/release/release.test.ts": "20135f71db4b61a9fc4c2b196d235e30b50f7c6e451b94c05fb69a7494c77b0c",
+  "tools/web/central.test.ts": "25cbf644904069479408bb2ad6cd05e64f25d7a890ff7f93dc53cd4829e9776e"
+};
 export function distribute(root:string){
   const git=(...args:string[])=>execFileSync('git',args,{cwd:root,stdio:'pipe',maxBuffer:32*1024*1024});
   const commit=git('rev-parse','--verify','HEAD').toString().trim();
@@ -22,6 +31,8 @@ export function distribute(root:string){
     if(!regular.has(p) || !(['.gitignore','.gitattributes','setup.cmd','setup.sh'].includes(p)||/^(?:(?:tools|docs|design)\/)?[a-zA-Z0-9_][\w./-]*\.(ts|js|mjs|jsx|css|html|md|json|yaml)$/.test(p))
       || /^(app|upload)\/|(^|\/)(dist|node_modules|\.\.?|F-\d+[^/]*)(\/|$)|(^|\/)\./.test(p)&&!['.gitignore','.gitattributes'].includes(p))
       throw Error('Entrada inadequada no manifesto: '+p);
+    const content=blob(p);
+    if(sha(content)!==reviewed[p])scan(p,content);
   }
   const pkg=JSON.parse(blob('package.json').toString());
   if(!/^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/.test(pkg.version))throw Error('Versão inválida.');
