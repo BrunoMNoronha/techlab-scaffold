@@ -1,7 +1,7 @@
 # Tasks
 
 ## Active
-- Validação de uma aplicação real quando houver entrega e aceite. Nenhuma publicação automática.
+- Aceite humano e implantação de produto real permanecem fora da simulação do Kanban.
 
 ## Waiting On
 
@@ -16,3 +16,4 @@
 - M5 · Reserva exclusiva local, contexto aprovado e entrega por commit. 40 testes passaram em 6 arquivos e pnpm typecheck passou. Validação em repositórios temporários.
 - M6 · Roteiro por critério, retomada, aceite humano e painel HTML offline. 45 testes passaram em 7 arquivos e pnpm typecheck passou. Inclui bloqueio de dependência com falha no M5.
 - M7 · Verificação de arquivos, aceites, pacote tar.gz e SHA-256. 52 testes passaram em 8 arquivos e pnpm typecheck passou. Piloto isolado executado após bloqueio e correção de marcador fictício. Sem pacote de aplicação real.
+- M8 · Auditoria integrada do Kanban concluída. Dois defeitos de isolamento corrigidos. 54 testes, typecheck e cenário Chromium offline passaram. Evidências em docs/reports/m8-kanban.md.
