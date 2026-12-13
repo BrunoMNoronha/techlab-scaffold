@@ -52,6 +52,18 @@ try {
   const visible=text=>page.getByText(text,{exact:true}).first().waitFor();
   await page.goto(url);
   await visible('Planejador');
+  await button('Configuração');
+  await field('Nome do projeto').fill('Kanban M12');
+  await field('Agente preferido').selectOption('codex');
+  await button('Salvar preferências');
+  await visible('Preferências salvas');
+  await button('Verificar novamente');
+  await page.reload();
+  await button('Configuração');
+  await field('Nome do projeto').waitFor();
+  assert.equal(await field('Nome do projeto').inputValue(),'Kanban M12');
+  assert.equal(await field('Agente preferido').inputValue(),'codex');
+  await button('Planejador');
   const answers=['Kanban da equipe','Tarefas sem visibilidade','Visualizar o andamento','Equipe de produto',
     'Criar e mover cartões','Título obrigatório','Duas colunas','Contas','Criação antes da movimentação',
     'Sem prazo','Uso local','Verde e âmbar'];
@@ -137,6 +149,8 @@ try {
     }
     const html=readFileSync(join(import.meta.dirname,'kanban/index.html'),'utf8');
     if(id==='F-001'){
+      await page.getByRole('button',{name:'Codex',exact:true}).waitFor();
+      assert.equal(await page.getByRole('button',{name:'Codex',exact:true}).getAttribute('aria-pressed'),'true');
       await button('Claude Code');
       await button('Conferir envio');
       await button('Iniciar execução');
@@ -205,7 +219,7 @@ try {
   await page.locator('summary').first().click();
   await page.getByText(/Registro simulado F-001/).waitFor();
   await page.setViewportSize({width:360,height:800});
-  for(const label of ['Central de agentes','Painel','Instruções','Funcionalidades','Planejador']){
+  for(const label of ['Configuração','Central de agentes','Painel','Instruções','Funcionalidades','Planejador']){
     await button(label);
     await page.getByRole('heading',{name:label,exact:true}).first().waitFor();
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),label);
@@ -219,7 +233,7 @@ try {
   assert.equal(readFileSync(file,'utf8'),changed);
   assert.equal(await page.getByRole('textbox',{name:'Motivo do projeto'}).inputValue(),'Rascunho de outra sessão');
   assert.deepEqual(errors,[]);
-  console.log('M9 + M10 + M11 (CLIs simuladas) OK · Chromium',browser.version());
+  console.log('M9 a M12 (CLIs simuladas) OK · Chromium',browser.version());
 } finally {
   await browser?.close();
   server.close();
