@@ -1,0 +1,6 @@
+.preferences{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.preferences label{margin:16px 0;min-width:0}
+.checkrow{display:grid;grid-template-columns:155px 1fr auto;gap:16px;align-items:center;border-top:1px solid var(--line);padding:10px 0;font-size:14px}
+.checkrow p{font-size:14px}.checkrow .aviso{color:#794700;background:#fff0ce}.checkrow .erro{color:#88240a;background:#ffe3db}
+.checkrow .pendente{color:#174d7b;background:#dfedff}.checks .hint{margin-top:20px}
+@media(max-width:720px){.preferences{display:block}.checkrow{grid-template-columns:1fr auto;gap:6px}.checkrow p{grid-area:2/1/3/3}.checkrow .badge{grid-area:1/2}}
