@@ -15,7 +15,7 @@ it('distribui somente a lista permitida e exige projeto vazio',()=>{
   };
   try{
     git('init','-q');
-    const files=['.gitignore','package.json','setup.mjs','PROJECT.md','pnpm-lock.yaml','tools/setup/cli.ts',
+    const files=['.gitattributes','setup.cmd','setup.sh','tools/setup/platform.ts','tools/setup/update.ts','CHANGELOG.md','.gitignore','package.json','setup.mjs','PROJECT.md','pnpm-lock.yaml','tools/setup/cli.ts',
       'tools/setup/manifest.json','tools/audit/pnpm-lock.yaml','tools/web/pnpm-lock.yaml'];
     for(const path of files){
       mkdirSync(dirname(join(root,path)),{recursive:true});
@@ -26,6 +26,9 @@ it('distribui somente a lista permitida e exige projeto vazio',()=>{
     writeFileSync(join(root,'privado.txt'),'omitido');
     commit();
     const result=distribute(root);
+    expect(JSON.parse(readFileSync(result.file.replace(/\.zip$/,'.json'),'utf8'))).toMatchObject({
+      version:'0.1.0',tag:'v0.1.0',commit:result.commit,sha256:result.sha256,files:files.length
+    });
     const zip=readFileSync(result.file);
     expect(zip.includes(Buffer.from('setup.mjs'))).toBe(true);
     expect(zip.includes(Buffer.from('privado.txt'))).toBe(false);
