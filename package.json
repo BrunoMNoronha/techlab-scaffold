@@ -19,6 +19,8 @@
     "implement": "node tools/implement/cli.ts",
     "qa": "node tools/qa/cli.ts",
     "status": "node tools/qa/status.ts",
+    "check": "node tools/release/cli.ts check",
+    "package": "node tools/release/cli.ts package",
     "test": "vitest run",
     "typecheck": "tsc"
   },
