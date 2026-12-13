@@ -181,3 +181,20 @@ Em uma cópia ativada com `pnpm activate`, siga a instalação do M9 e rode `pnp
 O editor trabalha com um arquivo de texto por commit, até 250.000 bytes, nas extensões html, js, jsx, ts, tsx, css, md, mjs e json. Use caminhos simples sem espaços. Não há exclusão de arquivos nem push. Se o Git falhar após gravar o arquivo, revise a árvore e o índice de app/ antes de continuar. Não há publicação automática.
 
 Execute `pnpm run audit:web` para reproduzir o fluxo com um Kanban temporário. Consulte o [relatório M10](docs/reports/m10-central.md).
+
+## M11 · Claude Code, Codex e Gemini CLI
+
+A central pode iniciar um agente instalado na máquina que roda o servidor. O fluxo manual de copiar contexto continua disponível.
+
+1. Instale e autentique a CLI escolhida no terminal do usuário que executará o servidor. Confira com `claude --version`, `codex --version` ou `gemini --version`. Use uma instalação no PATH fora da pasta do projeto. A interface não pede chaves. O indicador de disponibilidade verifica o executável, sem validar conta, saldo ou permissões.
+2. Em uma cópia ativada, inicie `pnpm web`. Abra **Central de agentes → Implementação**, informe o titular e reserve uma funcionalidade aprovada. Use uma árvore Git limpa em app/. Antes do primeiro commit, mantenha os arquivos originais de ativação.
+3. Selecione a CLI. Clique em **Conferir envio**, leia a especificação completa e confira a lista de arquivos da cópia. O plano pode incluir outras funcionalidades e dados do projeto. Só confirme **Iniciar execução** se o contexto puder ser processado pelo provedor e o uso da conta estiver autorizado. Pode haver cobrança.
+4. Acompanhe tempo e eventos resumidos. A central consulta o servidor a cada segundo. É possível mudar de tela e voltar. Para interromper, use **Cancelar execução**. As mudanças parciais são descartadas. A reserva continua ativa.
+5. Em **Revisar**, compare cada proposta no editor M10. A aplicação só é atualizada ao confirmar o commit local. Confira a entrega, registre os testes e decida o aceite separadamente.
+
+### Operação local
+
+- Use uma conta e uma máquina confiáveis. Uma cópia temporária separa o trabalho do agente da árvore original, mas não constitui isolamento do sistema operacional. Permissões, configurações, proxies, extensões e políticas da CLI continuam relevantes. Não exponha o servidor em rede.
+- Uma execução por servidor, até 15 minutos. Durante a execução, outras gravações pela interface ficam suspensas. Não altere a mesma tarefa pela CLI em paralelo. A lista das últimas dez execuções e as propostas ficam na memória do servidor. Reiniciar o servidor descarta esses dados.
+- A cópia contém os textos versionados elegíveis para o editor M10. Antes do primeiro commit, inclui apenas o README da aplicação, se existir. Arquivos ocultos, binários, exclusões e links não são aplicados. Não há instalação automática de dependências do produto.
+- Se a execução falhar, confira login e permissões no terminal e consulte o [relatório M11](docs/reports/m11-agentes.md). Para verificar o fluxo sem chamadas pagas, execute `pnpm test` e `pnpm run audit:web` após instalar as dependências de auditoria.
