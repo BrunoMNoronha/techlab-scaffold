@@ -1,3 +1,4 @@
+import {invocation} from './platform.ts';
 import {spawnSync} from 'node:child_process';
 import {createInterface} from 'node:readline/promises';
 import {join} from 'node:path';
@@ -56,7 +57,8 @@ export async function runSetup(root:string,args:string[]){
   print(before);
   if(!pm||before.checks.some(c=>c.level==='erro'))throw Error('Corrija os erros indicados antes de instalar.');
   function pnpm(folder:string,args:string[]){
-    const result=spawnSync(pm!.command,[...pm!.args,...args],{cwd:join(root,folder),stdio:'inherit'});
+    const call=invocation(pm!.command,[...pm!.args,...args]);
+    const result=spawnSync(call.command,call.args,{cwd:join(root,folder),stdio:'inherit'});
     if(result.status!==0)throw Error('Falha em '+(folder||'raiz')+' · pnpm '+args.join(' ')+'. Corrija e repita o instalador.');
   }
   for(const dir of ['',...(config.profile==='cli'?[]:['tools/web']),...(config.profile==='full'?['tools/audit']:[])])
