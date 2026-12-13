@@ -22,6 +22,8 @@
     "check": "node tools/release/cli.ts check",
     "package": "node tools/release/cli.ts package",
     "audit:kanban": "node tools/audit/run.mjs",
+    "web": "pnpm --dir tools/web run build && node tools/web/start.ts",
+    "audit:web": "pnpm --dir tools/web run build && node tools/audit/web.mjs",
     "test": "vitest run",
     "typecheck": "tsc"
   },
