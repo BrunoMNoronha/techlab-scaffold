@@ -10,7 +10,7 @@ export default function AgentPanel({api,data,actor,eligible,dirty,onReview}){
   const [provider,pick]=useState(''),[preview,show]=useState(null);
   const [busy,wait]=useState(false),[error,warn]=useState(''),[offline,disconnected]=useState(false);
   const {id}=data.row;
-  const selected=state.providers.find(p=>p.id===provider)??state.providers.find(p=>p.available);
+  const selected=state.providers.find(p=>p.id===(provider||state.preferred))??state.providers.find(p=>p.available);
   const title=key=>state.providers.find(p=>p.id===key)?.label??key;
   const current=state.history.find(j=>j.run===state.active);
   const history=state.history.filter(j=>j.id===id||j===current);
@@ -48,7 +48,7 @@ export default function AgentPanel({api,data,actor,eligible,dirty,onReview}){
     <div className="providers">{state.providers.map(p=><button key={p.id} aria-label={p.label} aria-pressed={selected?.id===p.id}
       disabled={!p.available||busy||!!current} onClick={()=>pick(p.id)}>{p.label}<span>{p.available?'CLI detectada':'Não encontrada'}</span></button>)}</div>
     {!eligible&&<p className="hint">Reserve a tarefa e informe o identificador do titular.</p>}
-    {!selected&&<p className="hint">Instale uma CLI no PATH, autentique-se no terminal e reinicie o servidor.</p>}
+    {(!selected||!selected.available)&&<p className="hint">Instale uma CLI no PATH, autentique-se no terminal e reinicie o servidor.</p>}
     {error&&<div role="alert">{error}</div>}
     {!current&&!preview&&<button disabled={!ready||!selected?.available} onClick={()=>act('preview')}>Conferir envio</button>}
     {preview&&!current&&<div className="dispatch">
