@@ -15,6 +15,7 @@
     "activate": "node tools/activate/cli.ts",
     "plan": "node tools/plan/cli.ts",
     "design": "node tools/design/cli.ts",
+    "review": "node tools/review/cli.ts",
     "test": "vitest run",
     "typecheck": "tsc"
   },
