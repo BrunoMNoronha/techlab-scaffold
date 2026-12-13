@@ -5,6 +5,7 @@ import { lstatSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync
 import { plan, sections } from '../plan/project.ts';
 import { features, order, type Feature } from '../plan/features.ts';
 import { design } from '../design/design.ts';
+import { runner } from '../agents/runner.ts';
 import { act, central } from './central.ts';
 import { board } from '../qa/model.ts';
 
@@ -59,7 +60,8 @@ function change(root:string, body:{revision:string; answers?:string[]; feature?:
   return data(root);
 }
 
-export function web(root:string) {
+export function web(root:string, options:Parameters<typeof runner>[1]={}) {
+  const agents=runner(root,options);
   const dist = join(import.meta.dirname,'dist');
   const server = createServer(async (req,res)=>{
     res.setHeader('Cache-Control','no-store');
@@ -77,6 +79,7 @@ export function web(root:string) {
     try {
       if (req.method==='GET') {
         if (/^\/api\/central\/F-\d{3,}$/.test(route)) return res.end(JSON.stringify(central(root,basename(route))));
+        if (route==='/api/agents') return res.end(JSON.stringify(agents.status()));
         if (route==='/api/project') return res.end(JSON.stringify(data(root)));
         if (route==='/api/board') return res.end(JSON.stringify(board(root)));
         if (route==='/api/plan') return res.end(JSON.stringify(plan(root)));
@@ -86,7 +89,7 @@ export function web(root:string) {
           res.setHeader('Content-Type',(route==='/'?'text/html':route.endsWith('.js')?'text/javascript':'text/css')+'; charset=utf-8');
           return res.end(file);
         }
-      } else if (req.method==='POST' && ['/api/project','/api/central'].includes(route)) {
+      } else if (req.method==='POST' && ['/api/project','/api/central','/api/agents'].includes(route)) {
         let raw = '';
         req.setEncoding('utf8');
         for await (const chunk of req) {
@@ -94,6 +97,8 @@ export function web(root:string) {
           if (raw.length>500000) return res.writeHead(413).end(JSON.stringify('Rascunho muito grande.'));
         }
         const body=JSON.parse(raw);
+        if(route==='/api/agents')return res.end(JSON.stringify(agents.request(body)));
+        if(agents.busy())throw Error('Aguarde ou cancele a execução antes de alterar o projeto.');
         return res.end(JSON.stringify(route==='/api/central'?act(root,body):change(root,body)));
       }
       res.writeHead(404).end();
@@ -102,5 +107,6 @@ export function web(root:string) {
       res.writeHead(400).end(JSON.stringify(message));
     }
   });
+  server.on('close',agents.close);
   return server;
 }
