@@ -3,7 +3,9 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { activate, defaultEnv, satisfiesMinimum, type ActivationEnv } from './activate.ts';
+import { activate, defaultEnv, normalizeGitUrl, satisfiesMinimum, type ActivationEnv } from './activate.ts';
+
+const SCAFFOLD_URL = 'https://git.exemplo.dev/Exemplo/scaffold.git';
 
 let root: string;
 
@@ -11,8 +13,8 @@ function env(overrides: Partial<ActivationEnv> = {}): ActivationEnv {
   return { ...defaultEnv(), nodeVersion: '22.18.0', userAgent: 'pnpm/10.28.0 node/v22.18.0', ...overrides };
 }
 
-function createScaffold(gitignore = '/app/\nnode_modules/\n'): void {
-  writeFileSync(join(root, 'package.json'), JSON.stringify({ engines: { node: '>=22.18' } }));
+function createScaffold(gitignore = '/app/\nnode_modules/\n', repository: unknown = { type: 'git', url: SCAFFOLD_URL }): void {
+  writeFileSync(join(root, 'package.json'), JSON.stringify({ repository, engines: { node: '>=22.18' } }));
   writeFileSync(join(root, '.gitignore'), gitignore);
 }
 
@@ -33,6 +35,17 @@ describe('satisfiesMinimum', () => {
 
   it('recusa formatos não suportados', () => {
     expect(() => satisfiesMinimum('22.18.0', '^22')).toThrow();
+  });
+});
+
+describe('normalizeGitUrl', () => {
+  it('trata HTTPS, SSH e scp-like como o mesmo repositório', () => {
+    const expected = 'github.com/exemplo/scaffold';
+    expect(normalizeGitUrl('https://github.com/Exemplo/scaffold.git')).toBe(expected);
+    expect(normalizeGitUrl('https://user:token@github.com/exemplo/scaffold')).toBe(expected);
+    expect(normalizeGitUrl('git@github.com:exemplo/scaffold.git')).toBe(expected);
+    expect(normalizeGitUrl('ssh://git@github.com:22/exemplo/scaffold.git')).toBe(expected);
+    expect(normalizeGitUrl('git+https://github.com/exemplo/scaffold.git')).toBe(expected);
   });
 });
 
@@ -64,15 +77,56 @@ describe('activate', () => {
     expect(readFileSync(join(root, 'app', 'README.md'), 'utf8')).toBe('conteúdo do projeto');
   });
 
-  it('mantém o repositório existente do scaffold e avisa sobre remotes', () => {
-    createScaffold();
+  function remotes(): string[] {
+    return execFileSync('git', ['remote'], { cwd: root, encoding: 'utf8' }).trim().split('\n').filter(Boolean).sort();
+  }
+
+  function cloneWithOrigin(originUrl: string, extra: Record<string, string> = {}): void {
     execFileSync('git', ['init', '--quiet'], { cwd: root });
-    execFileSync('git', ['remote', 'add', 'origin', 'https://example.invalid/scaffold.git'], { cwd: root });
+    execFileSync('git', ['remote', 'add', 'origin', originUrl], { cwd: root });
+    for (const [name, url] of Object.entries(extra)) {
+      execFileSync('git', ['remote', 'add', name, url], { cwd: root });
+    }
+  }
+
+  it('renomeia o origin do scaffold para scaffold, de forma idempotente', () => {
+    createScaffold();
+    cloneWithOrigin('git@git.exemplo.dev:exemplo/scaffold.git');
+
+    expect(activate(root, env()).ok).toBe(true);
+    expect(remotes()).toEqual(['scaffold']);
+    const url = execFileSync('git', ['remote', 'get-url', 'scaffold'], { cwd: root, encoding: 'utf8' });
+    expect(url.trim()).toBe('git@git.exemplo.dev:exemplo/scaffold.git');
+
+    expect(activate(root, env()).ok).toBe(true);
+    expect(remotes()).toEqual(['scaffold']);
+  });
+
+  it('não altera origin que aponta para outro repositório', () => {
+    createScaffold();
+    cloneWithOrigin('https://git.exemplo.dev/exemplo/meu-projeto.git');
+
+    expect(activate(root, env()).ok).toBe(true);
+    expect(remotes()).toEqual(['origin']);
+  });
+
+  it('não altera remotes quando scaffold já existe', () => {
+    createScaffold();
+    cloneWithOrigin(SCAFFOLD_URL, { scaffold: SCAFFOLD_URL });
+
+    expect(activate(root, env()).ok).toBe(true);
+    expect(remotes()).toEqual(['origin', 'scaffold']);
+  });
+
+  it('avisa e não altera origin quando package.json não declara repository', () => {
+    createScaffold(undefined, null);
+    cloneWithOrigin(SCAFFOLD_URL);
 
     const result = activate(root, env());
 
     expect(result.ok).toBe(true);
-    expect(result.messages.join('\n')).toContain('example.invalid/scaffold.git');
+    expect(remotes()).toEqual(['origin']);
+    expect(result.messages.join('\n')).toContain('AVISO');
   });
 
   it('não altera app/ existente sem .git', () => {

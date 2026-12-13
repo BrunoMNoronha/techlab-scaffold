@@ -102,6 +102,48 @@ function checkEnvironment(root: string, env: ActivationEnv): string[] {
   return errors;
 }
 
+/** Reduz uma URL Git a "host/caminho" para comparar HTTPS, SSH e scp-like. */
+export function normalizeGitUrl(url: string): string {
+  let value = url.trim().toLowerCase();
+  value = value.replace(/^[a-z+]+:\/\//, '');
+  value = value.replace(/^[^@/]+@/, '');
+  value = value.replace(/^([^/:]+):(?!\d+\/)/, '$1/');
+  value = value.replace(/^([^/:]+):\d+\//, '$1/');
+  return value.replace(/\.git$/, '').replace(/\/+$/, '');
+}
+
+function readScaffoldRepository(root: string): string | undefined {
+  const pkg = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8')) as {
+    repository?: string | { url?: string };
+  };
+  return typeof pkg.repository === 'string' ? pkg.repository : pkg.repository?.url;
+}
+
+/**
+ * Cópia feita por git clone: renomeia "origin" para "scaffold" somente quando
+ * "origin" aponta para o repositório do scaffold (package.json "repository")
+ * e "scaffold" ainda não existe. Em qualquer outro caso não altera remotes.
+ */
+function handleInheritedOrigin(root: string, env: ActivationEnv): string[] {
+  const remoteNames = env.git(['remote'], root).split(/\r?\n/).map((name) => name.trim());
+  if (!remoteNames.includes('origin')) return [];
+  if (remoteNames.includes('scaffold')) {
+    return ['Remote "scaffold" já existe; remotes mantidos sem alterações.'];
+  }
+  const scaffoldRepository = readScaffoldRepository(root);
+  if (!scaffoldRepository) {
+    return ['AVISO: package.json não declara "repository" do scaffold; "origin" mantido. Revise com "git remote -v".'];
+  }
+  const originUrl = env.git(['remote', 'get-url', 'origin'], root).trim();
+  if (normalizeGitUrl(originUrl) !== normalizeGitUrl(scaffoldRepository)) {
+    return ['Remote "origin" não aponta para o repositório do scaffold; mantido sem alterações.'];
+  }
+  env.git(['remote', 'rename', 'origin', 'scaffold'], root);
+  return [
+    'Remote "origin" herdado renomeado para "scaffold". Use "git remote add origin <url>" para o repositório deste projeto.',
+  ];
+}
+
 export function activate(root: string, env: ActivationEnv = defaultEnv()): ActivationResult {
   const errors = checkEnvironment(root, env);
   if (errors.length > 0) {
@@ -120,11 +162,8 @@ export function activate(root: string, env: ActivationEnv = defaultEnv()): Activ
   }
 
   if (existsSync(join(root, '.git'))) {
-    const remotes = env.git(['remote', '-v'], root).trim();
-    messages.push('Repositório do scaffold já existe; mantido sem alterações.');
-    if (remotes) {
-      messages.push(`AVISO: remotes configurados no scaffold:\n${remotes}`);
-    }
+    messages.push('Repositório do scaffold já existe; histórico mantido.');
+    messages.push(...handleInheritedOrigin(root, env));
   } else {
     env.git(['init', '--quiet'], root);
     messages.push('Repositório Git do scaffold criado na raiz.');

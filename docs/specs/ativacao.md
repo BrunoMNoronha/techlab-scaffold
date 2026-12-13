@@ -18,27 +18,26 @@ pnpm activate
    - execução via `pnpm` (npm e outros gerenciadores são recusados);
    - `git` disponível no PATH;
    - `.gitignore` da raiz contém a regra `/app/`, para que o scaffold nunca versione a aplicação.
-2. **Repositório do scaffold:** se a raiz não tiver `.git`, executa `git init` na raiz. Se já tiver, não altera nada e informa os remotes configurados.
+2. **Repositório do scaffold:** se a raiz não tiver `.git`, executa `git init` na raiz. Se já tiver (cópia por `git clone`), mantém o histórico e renomeia o remote `origin` para `scaffold` somente quando `origin` aponta para o repositório do scaffold (campo `repository` do `package.json`, comparando HTTPS e SSH como equivalentes) e ainda não existe remote `scaffold`. Em qualquer outro caso, remotes não são alterados; sem `repository` declarado, há aviso. Depois, o projeto define o próprio `origin` com `git remote add origin <url>`; `git fetch scaffold` continua disponível para consultar melhorias do scaffold.
 3. **Aplicação:** cria `app/` com repositório Git próprio (`git init`, branch inicial `main`), um `README.md` e um `.gitignore` mínimo (`node_modules/`, `dist/`, `.env`, `.env.*`, exceto `.env.example`).
 4. **Resumo:** imprime o que foi verificado, criado ou mantido.
 
 ## Regras
 - **Idempotente:** executar novamente num projeto já ativado (`app/.git` existente) não altera nada e termina com sucesso.
 - **Não destrutiva:** se `app/` existir sem `.git`, a ativação para com erro e não toca em `app/`.
-- A ativação não faz commits, não configura remotes e não cria repositórios no GitHub.
+- A ativação não faz commits, não adiciona remotes e não cria repositórios no GitHub; a única alteração em remotes é a renomeação de `origin` para `scaffold` descrita acima.
 - A ativação não gera código de aplicação (React/Vite etc.): isso acontece na fase de implementação, a partir das especificações.
 - O código da ativação fica em `tools/activate/` e não é copiado para `app/`.
 
 ## Fora do escopo
 - Descoberta do problema (Planejador), Painel, publicação e varredura de segredos.
-- Tratamento do remote herdado quando a cópia foi feita com `git clone` do scaffold (ver pendência abaixo).
-
-## Pendências de decisão
-- Quando a cópia traz o `.git` do scaffold original (por clone), o `origin` continua apontando para o repositório do scaffold. Hoje a ativação apenas avisa. Cabe ao Bruno decidir se ela deve remover/renomear o remote, reiniciar o histórico ou manter como está.
 
 ## Critérios de verificação
 - Em diretório sem `.git`: cria `.git` na raiz e `app/.git`, `app/README.md`, `app/.gitignore`; código de saída 0.
 - Em diretório já ativado: nada muda; código de saída 0.
+- Em cópia com `origin` apontando para o scaffold: `origin` passa a se chamar `scaffold`, com a mesma URL; repetir a ativação não muda mais nada.
+- Com `origin` apontando para outro repositório, ou com `scaffold` já existente: nenhum remote é alterado.
+- Sem `repository` no `package.json`: nenhum remote é alterado e há aviso.
 - Com `app/` existente sem `.git`: código de saída diferente de 0 e `app/` intacto.
 - Sem a regra `/app/` no `.gitignore`, ou executado fora do pnpm, ou sem git, ou com Node abaixo do mínimo: erro, nada criado.
 - `git status` na raiz não lista `app/` após a ativação.
