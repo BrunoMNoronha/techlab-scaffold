@@ -1,7 +1,7 @@
 # Tasks
 
 ## Active
-- Próximo marco · Reserva de tarefa e contexto de execução condicionado ao aceite.
+- M6 · Testes guiados por critério e painel de progresso.
 
 ## Waiting On
 
@@ -13,3 +13,4 @@
 - M2.2 · Planejador por terminal, retomada e exportação. 33 testes passaram e pnpm typecheck passou.
 - M3 · Geração de três instruções e seleção local de referências. 34 testes passaram e pnpm typecheck passou.
 - M4 · Revisão e aceite local por hash. 35 testes passaram e pnpm typecheck passou. Nenhuma funcionalidade real foi aprovada.
+- M5 · Reserva exclusiva local, contexto aprovado e entrega por commit. 40 testes passaram em 6 arquivos e pnpm typecheck passou. Validação em repositórios temporários.
