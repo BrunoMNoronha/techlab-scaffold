@@ -146,3 +146,24 @@ pnpm run audit:kanban
 O comando prepara dois repositórios temporários, passa pelas CLIs de M1 a M7 e verifica o painel e o quadro no Chromium. Usa aprovações simuladas apenas nos dados de teste. Ao final, imprime o SHA-256 do pacote testado e remove os diretórios temporários. Não substitui o aceite de uma entrega real.
 
 Para experimentar o Kanban, abra `tools/audit/kanban/index.html` com `move.js` na mesma pasta. O quadro não mantém os cartões ao recarregar. Confira o [relatório de auditoria](docs/reports/m8-kanban.md).
+
+## M9 · Planejador e painel web
+
+Na raiz de uma cópia do scaffold, instale as dependências e inicie a interface. Use Node.js 24, Git e pnpm. A instalação do navegador de auditoria é opcional.
+
+```sh
+pnpm install --frozen-lockfile
+pnpm --dir tools/web install --frozen-lockfile
+pnpm web
+```
+
+Abra o endereço 127.0.0.1 exibido no terminal. A porta é escolhida a cada execução. Mantenha o processo ativo e use Ctrl+C para encerrar. Depois da instalação, basta repetir `pnpm web`.
+
+1. **Planejador** — responda às 12 perguntas em quatro etapas. Salve o rascunho ou avance para gravar PROJECT.md. Respostas vazias ficam pendentes. Reabra a página para retomar na primeira etapa incompleta.
+2. **Funcionalidades** — cadastre título, prioridade, dependências, regras e critérios. Escreva um item por linha. A gravação atualiza docs/specs/F-*.md. Mudanças de plano podem invalidar aprovações.
+3. **Instruções** — escolha o plano ou uma funcionalidade para gerar as instruções de design. Copie ou baixe o Markdown e revise antes de compartilhar.
+4. **Painel** — filtre por fase e expanda os critérios para conferir testes e evidências. Os dados são atualizados a cada 15 segundos com a aba visível e pelo botão Atualizar.
+
+Se um arquivo mudar externamente enquanto você edita, copie as respostas pendentes antes de recarregar. O Planejador e o editor não mesclam alterações. Aprovações, reservas, testes e empacotamento continuam nos comandos documentados acima.
+
+Para validar a interface em um projeto temporário, instale as dependências com `pnpm --dir tools/audit install --frozen-lockfile` e rode `pnpm run audit:web`. Consulte o [relatório M9](docs/reports/m9-web.md).
