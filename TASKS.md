@@ -1,7 +1,7 @@
 # Tasks
 
 ## Active
-- M6 · Testes guiados por critério e painel de progresso.
+- M7 · Verificação de segurança e empacotamento independente da aplicação.
 
 ## Waiting On
 
@@ -14,3 +14,4 @@
 - M3 · Geração de três instruções e seleção local de referências. 34 testes passaram e pnpm typecheck passou.
 - M4 · Revisão e aceite local por hash. 35 testes passaram e pnpm typecheck passou. Nenhuma funcionalidade real foi aprovada.
 - M5 · Reserva exclusiva local, contexto aprovado e entrega por commit. 40 testes passaram em 6 arquivos e pnpm typecheck passou. Validação em repositórios temporários.
+- M6 · Roteiro por critério, retomada, aceite humano e painel HTML offline. 45 testes passaram em 7 arquivos e pnpm typecheck passou. Inclui bloqueio de dependência com falha no M5.
