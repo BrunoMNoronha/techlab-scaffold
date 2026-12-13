@@ -1,0 +1,10 @@
+# A aplicação é versionada em repositório próprio dentro de app/
+/app/
+
+node_modules/
+dist/
+.env
+.env.*
+!.env.example
+*.log
+.DS_Store
