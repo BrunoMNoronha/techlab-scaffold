@@ -1,6 +1,8 @@
 # PROJECT.md
 
-> Preenchido pelo Planejador durante a fase de descoberta. Não edite seções marcadas como pendentes sem passar pelo Planejador.
+> Preenchido pelo Planejador durante a fase de descoberta. Não edite seções marcadas como pendentes sem passar pelo Planejador. Roteiro e formato: `docs/specs/planejador-descoberta.md`.
+
+**Estado da descoberta:** não iniciada
 
 ## Motivo do projeto
 _Pendente_
@@ -37,3 +39,6 @@ _Pendente_
 
 ## Interface e identidade visual
 _Pendente_
+
+## Perguntas em aberto
+_Nenhuma_
