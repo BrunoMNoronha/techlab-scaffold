@@ -24,7 +24,7 @@ Os blocos seguem a ordem das seções de `PROJECT.md`. Cada bloco tem uma pergun
 | 7 | Escopo | O que precisa estar na primeira versão utilizável? | Dá para entregar valor sem algum item da lista? | O escopo referencia funcionalidades por identificador. |
 | 8 | Fora do escopo | O que fica explicitamente de fora, mesmo parecendo relacionado? | Há algo que alguém vai esperar e não deve ser feito agora? | Há ao menos um item, ou a pessoa confirma que não há. |
 | 9 | Prioridades | Se só desse para fazer uma parte, o que viria primeiro? | O que pode esperar sem prejuízo? | Há uma ordem preliminar nas palavras da pessoa. A classificação alta/média/baixa é da fase 4. |
-| 10 | Marcos e dependências | Existem etapas naturais de entrega? Algo depende de terceiros, sistemas ou decisões externas? | Há prazo real imposto de fora? Qual o motivo dele? | Dependências conhecidas registradas; prazo só quando houver motivo externo declarado. |
+| 10 | Marcos e dependências | Existem etapas naturais de entrega? Algo depende de terceiros, sistemas ou decisões externas? | Existe algum prazo? De onde ele vem? | Dependências conhecidas registradas; todo prazo declarado pela pessoa registrado com a origem. |
 | 11 | Suposições | O que estamos assumindo como verdade sem ter confirmado? | O que mudaria o projeto se fosse falso? | Suposições levantadas durante a conversa foram listadas e confirmadas pela pessoa. |
 | 12 | Interface e identidade visual | Há preferências, referências ou restrições de interface e identidade visual? | Dispositivos (celular, computador)? Marca existente? | Preferências e referências registradas. A especificação visual é da fase 6. |
 
@@ -38,7 +38,9 @@ Os blocos seguem a ordem das seções de `PROJECT.md`. Cada bloco tem uma pergun
 - **Gravação incremental:** ao encerrar cada bloco, a seção correspondente de `PROJECT.md` é gravada, para que a descoberta possa ser interrompida e retomada.
 - **Retomada:** numa nova sessão, o agente lê `PROJECT.md` e continua pelo primeiro bloco `_Pendente_` ou parcial, sem repetir o que já está preenchido.
 - **Revisão de uma resposta:** a pessoa pode pedir para refazer qualquer bloco; a seção é reescrita e itens que dependiam dela (ex.: escopo que cita uma funcionalidade removida) são apontados.
-- **Encerramento:** ao final, o agente apresenta um resumo de todas as seções e pede confirmação. Só com a confirmação da pessoa o estado passa a `concluída`.
+- **Prazos:** o agente nunca propõe datas. Registra só os prazos que a pessoa declarar, cada um com a origem: `externo` (imposto por terceiros, contrato, evento) ou `escolha própria`.
+- **Seções essenciais:** Problema atual, Resultado esperado, Pessoas envolvidas, Funcionalidades desejadas e Escopo não podem ficar `_Pendente_` nem parciais quando a descoberta for concluída.
+- **Encerramento:** ao final, o agente apresenta um resumo de todas as seções e pede confirmação. Só com a confirmação da pessoa, e com as seções essenciais completas, o estado passa a `concluída`. Perguntas em aberto nas demais seções são permitidas, desde que a pessoa confirme o resumo com elas listadas.
 
 ## Formato do PROJECT.md gerado
 `PROJECT.md` é a especificação inicial do produto e a fonte de verdade da descoberta. Estrutura:
@@ -60,6 +62,7 @@ Identificadores, para rastreabilidade nas fases seguintes (especificação de fu
 - **Suposições:** `S01`, `S02`, … — `- **S01** Suposição. Situação: confirmada | a confirmar.`
 - Identificadores nunca são reaproveitados: item removido fica riscado (`~~**F04** …~~ removida`) para não quebrar referências.
 - Escopo, Fora do escopo e Prioridades citam funcionalidades pelos identificadores.
+- **Prazos**, em "Marcos e dependências": `- Prazo: <data ou período> — <o que deve estar pronto>. Origem: externo | escolha própria.`
 
 Exemplo de trecho preenchido:
 
@@ -92,5 +95,6 @@ Exemplo de trecho preenchido:
   - toda funcionalidade, regra e suposição tem identificador único;
   - Escopo, Fora do escopo e Prioridades citam só identificadores existentes;
   - toda inferência do agente aparece em Suposições, e toda suposição `a confirmar` também aparece em "Perguntas em aberto";
-  - o estado só é `concluída` depois da confirmação explícita da pessoa.
+  - o estado só é `concluída` depois da confirmação explícita da pessoa e com as cinco seções essenciais completas;
+  - todo prazo foi declarado pela pessoa e tem origem registrada.
 - Interromper a descoberta no meio e retomá-la em outra sessão continua do primeiro bloco pendente, sem perder respostas.
